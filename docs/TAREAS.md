@@ -41,7 +41,7 @@ Diseño en [DISENO.md](DISENO.md).
 - Datos de muestra en Rust (`src/muestra.rs`) pasados como modelos Slint: 8 accesos rápidos,
   8 álbumes recientes, 6 listas en la biblioteca. Portadas: degradados de color generados,
   sin imágenes de terceros. Nombres inventados verosímiles.
-- Panel derecho oculto con ancho < 1000 px.
+- Panel derecho oculto con ancho < 950 px.
 
 **Terminado cuando:** captura a 1280 × 720 en el PR coincide con DISENO.md.
 
@@ -59,8 +59,8 @@ Diseño en [DISENO.md](DISENO.md).
 
 ## Siguientes (se detallan al llegar)
 
-- 04 — Biblioteca local: escanear carpeta, leer etiquetas y portadas (lofty), caché en disco.
+- 04 — Biblioteca local: escanear carpeta, leer etiquetas y portadas con `lofty` (MIT OR Apache-2.0), caché en disco.
 - 05 — Reproducción: rodio + symphonia, cola, anterior/siguiente, aleatorio, repetir, volumen.
 - 06 — Búsqueda en la biblioteca.
-- 07 — Letras desde archivos `.lrc` junto al audio.
-- 08 — Android: layout móvil, APK firmado en CI, permisos de lectura de audio.
+- 07 — Letras desde archivos `.lrc` junto al audio, con el crate `lrc` (MIT).
+- 08 — Android: layout móvil, APK firmado en CI, permisos de lectura de audio. Base de build: [heng30/slint-template](https://github.com/heng30/slint-template) (MIT, cargo-apk).
