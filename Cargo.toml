@@ -1,0 +1,32 @@
+[package]
+name = "onda"
+version = "0.1.0"
+edition = "2024"
+description = "Reproductor de música ligero para escritorio y Android"
+publish = false
+
+[lib]
+# `cdylib` para la librería nativa de Android, `rlib` para el binario de escritorio.
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+slint = { version = "1.19.1", default-features = false, features = [
+    "std",
+    "compat-1-2",
+    "backend-winit",
+    "renderer-software",
+] }
+
+[target.'cfg(target_os = "android")'.dependencies]
+slint = { version = "1.19.1", default-features = false, features = [
+    "backend-android-activity-06",
+] }
+
+[build-dependencies]
+slint-build = "1.19.1"
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = true
+panic = "abort"

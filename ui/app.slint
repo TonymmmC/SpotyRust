@@ -1,0 +1,69 @@
+// Ventana principal de Onda: layout de DISENO.md con las regiones vacías.
+
+// Tokens de diseño (ver docs/DISENO.md).
+export global Tema {
+    out property <color> fondo: #000000;
+    out property <color> superficie: #121212;
+    out property <color> superficie-elevada: #1F1F1F;
+    out property <color> hover: #2A2A2A;
+    out property <color> chip: #2A2A2A;
+    out property <color> chip-activo: #FFFFFF;
+    out property <color> chip-activo-texto: #000000;
+    out property <color> texto: #FFFFFF;
+    out property <color> texto-secundario: #B3B3B3;
+    out property <color> acento: #1ED760;
+    out property <length> radio-panel: 8px;
+    out property <length> radio-tarjeta: 6px;
+    out property <length> radio-chip: 999px;
+    out property <length> separacion: 8px;
+}
+
+// Columna redondeada sobre el fondo negro.
+component Panel inherits Rectangle {
+    background: Tema.superficie;
+    border-radius: Tema.radio-panel;
+    clip: true;
+}
+
+export component VentanaPrincipal inherits Window {
+    title: "Onda";
+    min-width: 800px;
+    min-height: 600px;
+    preferred-width: 1280px;
+    preferred-height: 720px;
+    background: Tema.fondo;
+    default-font-size: 14px;
+
+    VerticalLayout {
+        barra-superior := Rectangle {
+            height: 56px;
+        }
+
+        HorizontalLayout {
+            vertical-stretch: 1;
+            padding-left: Tema.separacion;
+            padding-right: Tema.separacion;
+            spacing: Tema.separacion;
+
+            biblioteca := Panel {
+                width: 72px;
+            }
+
+            centro := Panel {
+                horizontal-stretch: 1;
+            }
+
+            // Crece con la ventana entre 280 y 420 px; el centro se lleva el resto.
+            reproduciendo := Panel {
+                min-width: 280px;
+                preferred-width: 280px;
+                max-width: 420px;
+                horizontal-stretch: 0.5;
+            }
+        }
+
+        barra-reproduccion := Rectangle {
+            height: 72px;
+        }
+    }
+}
