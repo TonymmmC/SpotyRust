@@ -6,14 +6,16 @@ export global Tema {
     out property <color> superficie: #121212;
     out property <color> superficie-elevada: #1F1F1F;
     out property <color> hover: #2A2A2A;
+    out property <color> hover-blanco: #FFFFFF1A; // blanco al 10 %
     out property <color> chip: #2A2A2A;
     out property <color> chip-activo: #FFFFFF;
     out property <color> chip-activo-texto: #000000;
     out property <color> texto: #FFFFFF;
     out property <color> texto-secundario: #B3B3B3;
-    out property <color> acento: #1ED760;
-    out property <length> radio-panel: 8px;
-    out property <length> radio-tarjeta: 6px;
+    out property <color> acento: #1DB954;
+    out property <length> radio-panel: 10px;
+    out property <length> radio-tarjeta: 8px;
+    out property <length> radio-fila: 6px;
     out property <length> radio-chip: 999px;
     out property <length> separacion: 8px;
 }
@@ -46,7 +48,7 @@ export component VentanaPrincipal inherits Window {
             spacing: Tema.separacion;
 
             biblioteca := Panel {
-                width: 72px;
+                width: 85px;
             }
 
             centro := Panel {
