@@ -16,7 +16,7 @@ Diseño en [DISENO.md](DISENO.md).
 
 ## Pendientes
 
-### [ ] 01 — Estructura del proyecto y CI
+### [x] 01 — Estructura del proyecto y CI
 
 - Crate `onda` con `src/lib.rs` (`pub fn run()`) y `src/main.rs` que la llama.
 - Entrada Android en `lib.rs` bajo `#[cfg(target_os = "android")]` con el backend

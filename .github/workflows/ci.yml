@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  escritorio:
+    name: Escritorio (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Dependencias del sistema (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libfontconfig1-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Formato
+        run: cargo fmt --check
+
+      - name: Clippy
+        run: cargo clippy --locked -- -D warnings
+
+      - name: Compilación release
+        run: cargo build --release --locked
+
+  android:
+    name: Android (aarch64)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Instalar cargo-ndk
+        uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-ndk
+
+      # El backend Android de Slint compila un helper Java en su build.rs: necesita
+      # android.jar (plataforma del SDK) y d8 (build-tools). Se instalan versiones fijas.
+      - name: Plataforma y build-tools del SDK de Android
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+            "platforms;android-35" "build-tools;${ANDROID_BUILD_TOOLS_VERSION}"
+          ls "$ANDROID_HOME/platforms/android-35/android.jar"
+        env:
+          ANDROID_BUILD_TOOLS_VERSION: 35.0.0
+
+      # cargo-ndk reemplaza ANDROID_PLATFORM por el nivel de API mínimo del NDK, así que
+      # el build.rs no encuentra la plataforma por nombre: se le indica android.jar directo.
+      - name: Comprobar compilación para Android
+        env:
+          ANDROID_BUILD_TOOLS_VERSION: 35.0.0
+        run: |
+          export ANDROID_NDK_HOME="${ANDROID_NDK_ROOT}"
+          export ANDROID_JAR="${ANDROID_HOME}/platforms/android-35/android.jar"
+          cargo ndk -t arm64-v8a check
