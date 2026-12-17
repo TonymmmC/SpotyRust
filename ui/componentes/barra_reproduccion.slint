@@ -11,7 +11,7 @@ component Barra inherits Rectangle {
     // Fracción entre 0 y 1 donde se pulsó o hacia donde se arrastra.
     callback cambiado(float);
 
-    property <bool> activa: area.has-hover || area.pressed;
+    property <bool> activa: area.has-hover || root.arrastrando;
 
     height: 12px;
 
@@ -39,14 +39,24 @@ component Barra inherits Rectangle {
         background: Tema.texto;
     }
 
+    // Solo el botón izquierdo mueve el valor: otro botón ni salta ni arrastra.
+    property <bool> arrastrando;
+
     area := TouchArea {
         pointer-event(evento) => {
-            if (evento.kind == PointerEventKind.down && evento.button == PointerEventButton.left) {
-                root.cambiado(clamp(self.mouse-x / root.width, 0, 1));
+            if (evento.button == PointerEventButton.left) {
+                if (evento.kind == PointerEventKind.down) {
+                    root.arrastrando = true;
+                    root.cambiado(clamp(self.mouse-x / root.width, 0, 1));
+                } else if (evento.kind == PointerEventKind.up) {
+                    root.arrastrando = false;
+                }
+            } else if (evento.kind == PointerEventKind.cancel) {
+                root.arrastrando = false;
             }
         }
         moved => {
-            if (self.pressed) {
+            if (root.arrastrando) {
                 root.cambiado(clamp(self.mouse-x / root.width, 0, 1));
             }
         }
