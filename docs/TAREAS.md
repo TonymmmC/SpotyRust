@@ -97,7 +97,17 @@ Diseño en [DISENO.md](DISENO.md).
 
 ### [ ] 06 — Búsqueda en la biblioteca
 
-Depende de 04. Se detalla al terminar la 04.
+Después de la 10.
+
+- Campo de búsqueda de la barra superior conectado a la biblioteca real.
+- Coincidencia sin mayúsculas ni acentos ("cancion" encuentra "Canción"), por título, artista
+  y álbum. Lógica pura en `src/busqueda.rs`, con tests.
+- Vista de resultados en el centro con secciones Canciones, Álbumes y Artistas; los chips filtran.
+  Sin resultados: "Sin resultados para «texto»".
+- Espera de 150 ms tras la última tecla; Esc vacía el campo y vuelve a Inicio.
+- 10 000 pistas: búsqueda en menos de 20 ms (test de rendimiento con datos generados).
+
+**Terminado cuando:** tests en verde y captura de resultados en el PR.
 
 ### [x] 07 — Letras (paralela, sin UI)
 
@@ -119,7 +129,51 @@ Depende de 04. Se detalla al terminar la 04.
 
 **Terminado cuando:** el artifact APK aparece en el run de CI.
 
+### [ ] 10 — Conectar biblioteca, reproductor y letras a la UI
+
+Primera versión usable en escritorio. Reemplaza `src/muestra.rs` por datos reales.
+
+- Carpeta de música: la guardada en `config.json` (directorio de configuración del sistema)
+  o, si no hay, la carpeta Música del usuario. Menú `⋯` de la barra superior: "Elegir carpeta"
+  con diálogo nativo (`rfd`, solo escritorio).
+- Escaneo en segundo plano al iniciar con `biblioteca::escanear`; se muestra la caché al
+  instante y se actualiza al terminar. Progreso: barra fina bajo la barra superior.
+- Biblioteca vacía: estado vacío en el centro con título "Biblioteca vacía" y botón "Elegir carpeta".
+- Inicio: accesos rápidos = 8 álbumes reproducidos hace poco (historial en `historial.json`;
+  si está vacío, los agregados más recientes). Recientes = álbumes agregados más recientes.
+- Chips: Todo (Inicio), Canciones (lista virtualizada con `ListView`: #, título, artista,
+  álbum, duración), Álbumes (grilla), Artistas (grilla con imagen redonda).
+- Clic en tarjeta de álbum: reproduce el álbum. Doble clic en una canción: reproduce desde
+  ella con la lista visible como cola.
+- Barra de reproducción y panel derecho conectados a `reproductor`: los eventos llegan a la
+  UI con `slint::invoke_from_event_loop` desde un hilo puente (sin timers en reposo). La UI
+  vacía el canal siempre. Posición en milisegundos.
+- "Me gusta": el check del panel derecho alterna la pista en `me_gusta.json`; la lista
+  "Me gusta" de la biblioteca la reproduce.
+- Letra: tarjeta "Letra" con `letras::cargar`; línea actual resaltada y desplazada a la vista.
+- Portadas: miniaturas de 64 y 300 px de la caché. Nunca cargar la imagen original.
+- Persistir volumen, aleatorio y repetir en `config.json`.
+- Atajos: espacio reproduce o pausa (fuera del campo de búsqueda).
+- Título de la ventana: "Canción · Artista" mientras suena; "Onda" en reposo.
+
+**Terminado cuando:** con 1 000 pistas reales la app reproduce, cambia de pista y muestra la letra;
+el PR indica RAM (working set) tras escanear y tras 5 minutos de reproducción.
+
+### [ ] 09 — Versión móvil (Android)
+
+Después de la 10.
+
+- Layout de una columna según DISENO.md: pestañas Inicio, Buscar y Biblioteca abajo;
+  minirreproductor encima; reproductor a pantalla completa al tocarlo.
+- Pedir `READ_MEDIA_AUDIO` (o `READ_EXTERNAL_STORAGE` en Android ≤ 12) al iniciar.
+  Carpeta por defecto: almacenamiento compartido, carpetas Music y Download.
+- Rutas de caché y configuración: directorios internos de la app.
+- La misma lógica que escritorio; solo cambia el layout (`ventana.es-movil`).
+
+**Terminado cuando:** el APK de CI escanea la música del teléfono y reproduce; capturas en el PR.
+
 ## Siguientes (se detallan al llegar)
 
-- 09 — Layout móvil según DISENO.md (pestañas Inicio, Buscar, Biblioteca y minirreproductor).
-- 10 — Conectar biblioteca, reproductor y letras a la UI (después de 03, 04, 05 y 07).
+- 11 — Controles del sistema: teclas multimedia y panel del sistema en Windows (SMTC) y
+  Linux (MPRIS); notificación y reproducción en segundo plano en Android.
+- 12 — Listas de reproducción propias.
