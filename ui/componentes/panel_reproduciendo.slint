@@ -1,9 +1,18 @@
 import { Tema, Reproduciendo } from "../tema.slint";
 import { Portada } from "portada.slint";
+import { ZonaTooltip } from "zona_tooltip.slint";
 
-// Panel derecho: lista en curso, portada grande, canción, artista y tarjeta "Letra".
+// Panel derecho: lista en curso, portada grande, canción, artista, "Me gusta" y tarjeta
+// "Letra" (solo si la canción tiene letra).
 export component PanelReproduciendo inherits Rectangle {
     in property <Reproduciendo> actual;
+    // Líneas de la letra; vacío si la canción no tiene.
+    in property <[string]> letra;
+    // Línea que suena (letra sincronizada), o -1.
+    in property <int> letra-actual: -1;
+    // Cambia con cada letra nueva, para volver al principio.
+    in property <int> letra-id;
+    callback alternar-me-gusta;
 
     property <length> margen: 16px;
 
@@ -12,7 +21,7 @@ export component PanelReproduciendo inherits Rectangle {
     clip: true;
 
     // Posición explícita: el contenido desplazable no debe dimensionar el panel.
-    Flickable {
+    if root.actual.hay-pista: Flickable {
         x: 0;
         y: 0;
         width: parent.width;
@@ -38,6 +47,8 @@ export component PanelReproduciendo inherits Rectangle {
                 border-radius: Tema.radio-tarjeta;
                 color-a: root.actual.color-a;
                 color-b: root.actual.color-b;
+                imagen: root.actual.portada;
+                tiene-imagen: root.actual.tiene-portada;
             }
 
             HorizontalLayout {
@@ -59,33 +70,73 @@ export component PanelReproduciendo inherits Rectangle {
                         overflow: elide;
                     }
                 }
-                if root.actual.me-gusta: Image {
-                    y: 6px;
-                    width: 22px;
-                    height: 22px;
-                    source: @image-url("../iconos/circle-check.svg");
-                    colorize: Tema.acento;
+                // Check verde si está en "Me gusta"; con el puntero encima se puede alternar.
+                Rectangle {
+                    y: 4px;
+                    width: 28px;
+                    height: 28px;
+                    Image {
+                        width: 22px;
+                        height: 22px;
+                        source: root.actual.me-gusta ? @image-url("../iconos/circle-check.svg") : @image-url("../iconos/circle-plus.svg");
+                        colorize: root.actual.me-gusta ? Tema.acento : (area-me-gusta.has-hover ? Tema.texto : Tema.texto-secundario);
+                    }
+                    area-me-gusta := ZonaTooltip {
+                        tooltip: "Me gusta";
+                        clicked => {
+                            root.alternar-me-gusta();
+                        }
+                    }
                 }
             }
 
-            if root.actual.letra != "": Rectangle {
+            if root.letra.length > 0: Rectangle {
+                height: 360px;
                 border-radius: Tema.radio-tarjeta;
                 background: Tema.superficie-elevada;
-                VerticalLayout {
-                    padding: 16px;
-                    spacing: 12px;
-                    Text {
-                        text: "Letra";
-                        color: Tema.texto;
-                        font-size: Tema.texto-subtitulo;
-                        font-weight: Tema.peso-negrita;
+                clip: true;
+
+                Text {
+                    x: 16px;
+                    y: 16px;
+                    text: "Letra";
+                    color: Tema.texto;
+                    font-size: Tema.texto-subtitulo;
+                    font-weight: Tema.peso-negrita;
+                }
+
+                letra-flick := Flickable {
+                    x: 16px;
+                    y: 52px;
+                    width: parent.width - 32px;
+                    height: parent.height - 52px - 16px;
+                    content-height: max(lineas.preferred-height, self.height);
+                    animate content-y { duration: 250ms; easing: ease-out; }
+
+                    // Al llegar otra letra, se vuelve al principio.
+                    property <int> id: root.letra-id;
+                    changed id => {
+                        self.content-y = 0;
                     }
-                    Text {
-                        text: root.actual.letra;
-                        color: Tema.texto;
-                        font-size: Tema.texto-letra;
-                        font-weight: Tema.peso-negrita;
-                        wrap: word-wrap;
+
+                    lineas := VerticalLayout {
+                        width: parent.width;
+                        spacing: 8px;
+                        alignment: start;
+                        for linea[i] in root.letra: Text {
+                            property <bool> es-actual: i == root.letra-actual;
+                            text: linea;
+                            color: root.letra-actual < 0 || self.es-actual ? Tema.texto : Tema.texto-secundario;
+                            font-size: Tema.texto-letra;
+                            font-weight: Tema.peso-negrita;
+                            wrap: word-wrap;
+                            // La línea actual se desplaza a un tercio de la tarjeta.
+                            changed es-actual => {
+                                if (self.es-actual) {
+                                    letra-flick.content-y = -clamp(self.y - letra-flick.height / 3, 0, max(0, letra-flick.content-height - letra-flick.height));
+                                }
+                            }
+                        }
                     }
                 }
             }

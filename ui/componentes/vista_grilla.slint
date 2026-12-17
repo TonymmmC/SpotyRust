@@ -1,0 +1,51 @@
+import { ListView } from "std-widgets.slint";
+import { Tema, Album } from "../tema.slint";
+import { TarjetaAlbum } from "tarjeta_album.slint";
+
+// Grilla de álbumes o artistas (auto-fill, mín. 200 px, gap 24 px). Cada fila de la grilla
+// es una fila de un ListView: solo se crean las tarjetas visibles, y Rust solo carga las
+// portadas que se piden.
+export component VistaGrilla inherits Rectangle {
+    in property <[Album]> elementos;
+    in property <bool> redondas;
+    callback elegido(int);
+
+    property <length> margen: 16px;
+    property <length> ancho: root.width - 2 * root.margen;
+    property <length> gap: 24px;
+    property <int> columnas: max(1, floor((root.ancho + root.gap) / (200px + root.gap)));
+    property <length> ancho-tarjeta: (root.ancho - (root.columnas - 1) * root.gap) / root.columnas;
+    property <length> alto-tarjeta: root.ancho-tarjeta + Tema.alto-textos-tarjeta;
+
+    ListView {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+
+        for fila in ceil(root.elementos.length / root.columnas): Rectangle {
+            height: root.alto-tarjeta + root.gap;
+
+            for columna in root.columnas: Rectangle {
+                property <int> indice: fila * root.columnas + columna;
+                x: root.margen + columna * (root.ancho-tarjeta + root.gap) - 8px;
+                width: root.ancho-tarjeta + 16px;
+                height: root.alto-tarjeta;
+
+                if self.indice < root.elementos.length: TarjetaAlbum {
+                    width: parent.width;
+                    height: parent.height;
+                    album: root.elementos[parent.indice];
+                    redonda: root.redondas;
+                    // Hasta la vista de detalle (tarea 13), el clic también reproduce.
+                    pulsado => {
+                        root.elegido(parent.indice);
+                    }
+                    reproducir => {
+                        root.elegido(parent.indice);
+                    }
+                }
+            }
+        }
+    }
+}

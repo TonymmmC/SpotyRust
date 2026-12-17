@@ -1,0 +1,138 @@
+import { Tema, AccesoRapido, Album, Cancion } from "../tema.slint";
+import { Chip } from "chip.slint";
+import { Inicio } from "inicio.slint";
+import { VistaCanciones } from "vista_canciones.slint";
+import { VistaGrilla } from "vista_grilla.slint";
+
+// Columna central: chips arriba y la vista elegida debajo (Todo, Canciones, Álbumes,
+// Artistas). Con la biblioteca vacía muestra el estado vacío.
+export component Centro inherits Rectangle {
+    in property <int> chip-activo;
+    in property <bool> vacia;
+    in property <color> color-destacado;
+    in property <[AccesoRapido]> accesos;
+    in property <[Album]> recientes;
+    in property <[Album]> albumes;
+    in property <[Album]> artistas;
+    in property <[Cancion]> canciones;
+    in property <int> cancion-actual: -1;
+
+    callback chip-elegido(int);
+    callback album-elegido(int);
+    callback artista-elegido(int);
+    callback cancion-elegida(int);
+    callback elegir-carpeta;
+
+    property <length> margen: 16px;
+    property <length> y-vista: root.margen + 32px + 16px;
+
+    background: Tema.superficie;
+    border-radius: Tema.radio-panel;
+    clip: true;
+
+    // Degradado sutil arriba, del color de la portada principal a la superficie.
+    Rectangle {
+        x: 0;
+        y: 0;
+        width: root.width;
+        height: 300px;
+        background: @linear-gradient(180deg, root.color-destacado.with-alpha(0.45) 0%, Tema.superficie 100%);
+    }
+
+    if root.vacia: VerticalLayout {
+        alignment: center;
+        spacing: 24px;
+        Text {
+            text: "Biblioteca vacía";
+            color: Tema.texto;
+            font-size: Tema.texto-titulo;
+            font-weight: Tema.peso-negrita;
+            horizontal-alignment: center;
+        }
+        HorizontalLayout {
+            alignment: center;
+            Rectangle {
+                width: etiqueta.preferred-width + 48px;
+                height: 48px;
+                border-radius: self.height / 2;
+                background: area-carpeta.has-hover ? Tema.chip-activo.darker(0.1) : Tema.chip-activo;
+                etiqueta := Text {
+                    text: "Elegir carpeta";
+                    color: Tema.chip-activo-texto;
+                    font-size: Tema.texto-cuerpo;
+                    font-weight: Tema.peso-negrita;
+                }
+                area-carpeta := TouchArea {
+                    clicked => {
+                        root.elegir-carpeta();
+                    }
+                }
+            }
+        }
+    }
+
+    if !root.vacia: HorizontalLayout {
+        x: root.margen;
+        y: root.margen;
+        height: 32px;
+        spacing: 8px;
+        alignment: start;
+        for nombre[i] in ["Todo", "Canciones", "Álbumes", "Artistas"]: Chip {
+            texto: nombre;
+            activo: i == root.chip-activo;
+            pulsado => {
+                root.chip-elegido(i);
+            }
+        }
+    }
+
+    if !root.vacia && root.chip-activo == 0: Inicio {
+        x: 0;
+        y: root.y-vista;
+        width: root.width;
+        height: root.height - root.y-vista;
+        accesos: root.accesos;
+        recientes: root.recientes;
+        album-elegido(indice) => {
+            root.album-elegido(indice);
+        }
+        mostrar-todo => {
+            root.chip-elegido(2);
+        }
+    }
+
+    if !root.vacia && root.chip-activo == 1: VistaCanciones {
+        x: 0;
+        y: root.y-vista;
+        width: root.width;
+        height: root.height - root.y-vista;
+        canciones: root.canciones;
+        actual: root.cancion-actual;
+        elegida(indice) => {
+            root.cancion-elegida(indice);
+        }
+    }
+
+    if !root.vacia && root.chip-activo == 2: VistaGrilla {
+        x: 0;
+        y: root.y-vista;
+        width: root.width;
+        height: root.height - root.y-vista;
+        elementos: root.albumes;
+        elegido(indice) => {
+            root.album-elegido(indice);
+        }
+    }
+
+    if !root.vacia && root.chip-activo == 3: VistaGrilla {
+        x: 0;
+        y: root.y-vista;
+        width: root.width;
+        height: root.height - root.y-vista;
+        elementos: root.artistas;
+        redondas: true;
+        elegido(indice) => {
+            root.artista-elegido(indice);
+        }
+    }
+}

@@ -148,7 +148,7 @@ La biblioteca de prueba es 90 % `.opus` y rodio 0.23 no decodifica Opus.
 
 **Terminado cuando:** tests en verde en los 3 jobs; el PR indica tiempo de decodificación de 1 minuto de Opus.
 
-### [ ] 10 — Conectar biblioteca, reproductor y letras a la UI
+### [x] 10 — Conectar biblioteca, reproductor y letras a la UI
 
 Primera versión usable en escritorio. Reemplaza `src/muestra.rs` por datos reales.
 

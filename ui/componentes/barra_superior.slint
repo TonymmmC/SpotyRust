@@ -5,6 +5,8 @@ import { BotonIcono } from "boton_icono.slint";
 // Hace de barra de título de la ventana sin marco: se arrastra desde el fondo y el doble clic
 // maximiza o restaura.
 export component BarraSuperior inherits Rectangle {
+    callback elegir-carpeta;
+    callback inicio;
     callback minimizar;
     callback alternar-maximizar;
     callback cerrar;
@@ -28,6 +30,9 @@ export component BarraSuperior inherits Rectangle {
         BotonIcono {
             y: (parent.height - self.height) / 2;
             icono: @image-url("../iconos/ellipsis.svg");
+            pulsado => {
+                menu.show();
+            }
         }
         BotonIcono {
             y: (parent.height - self.height) / 2;
@@ -57,6 +62,9 @@ export component BarraSuperior inherits Rectangle {
                 icono: @image-url("../iconos/house.svg");
                 tooltip: "Inicio";
                 tamano-icono: 24px;
+                pulsado => {
+                    root.inicio();
+                }
             }
         }
 
@@ -128,6 +136,41 @@ export component BarraSuperior inherits Rectangle {
             icono: @image-url("../iconos/x.svg");
             pulsado => {
                 root.cerrar();
+            }
+        }
+    }
+
+    // Menú del botón ⋯.
+    menu := PopupWindow {
+        x: 16px;
+        y: root.height - 4px;
+        width: 200px;
+        height: 48px;
+
+        Rectangle {
+            border-radius: 4px;
+            background: Tema.superficie-elevada;
+            drop-shadow-blur: 12px;
+            drop-shadow-color: #00000080;
+
+            Rectangle {
+                x: 4px;
+                y: 4px;
+                width: parent.width - 8px;
+                height: parent.height - 8px;
+                border-radius: 2px;
+                background: area-carpeta.has-hover ? Tema.hover : transparent;
+                Text {
+                    x: 12px;
+                    text: "Elegir carpeta";
+                    color: Tema.texto;
+                    font-size: Tema.texto-cuerpo;
+                }
+                area-carpeta := TouchArea {
+                    clicked => {
+                        root.elegir-carpeta();
+                    }
+                }
             }
         }
     }

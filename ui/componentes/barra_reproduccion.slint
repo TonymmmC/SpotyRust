@@ -68,6 +68,8 @@ export component BarraReproduccion inherits Rectangle {
     in property <Reproduciendo> actual;
 
     callback alternar-reproduccion;
+    callback anterior;
+    callback siguiente;
     callback alternar-aleatorio;
     callback ciclar-repetir;
     callback buscar(float);
@@ -93,6 +95,9 @@ export component BarraReproduccion inherits Rectangle {
                 border-radius: 4px;
                 color-a: root.actual.color-a;
                 color-b: root.actual.color-b;
+                imagen: root.actual.portada;
+                tiene-imagen: root.actual.tiene-portada;
+                visible: root.actual.hay-pista;
             }
             VerticalLayout {
                 alignment: center;
@@ -134,6 +139,9 @@ export component BarraReproduccion inherits Rectangle {
                     icono: @image-url("../iconos/skip-back.svg");
                     tooltip: "Anterior";
                     tamano-icono: 16px;
+                    pulsado => {
+                        root.anterior();
+                    }
                 }
                 BotonPlay {
                     reproduciendo: root.actual.reproduciendo;
@@ -145,6 +153,9 @@ export component BarraReproduccion inherits Rectangle {
                     icono: @image-url("../iconos/skip-forward.svg");
                     tooltip: "Siguiente";
                     tamano-icono: 16px;
+                    pulsado => {
+                        root.siguiente();
+                    }
                 }
                 // Apagado → lista → canción (ícono con un 1).
                 BotonIcono {

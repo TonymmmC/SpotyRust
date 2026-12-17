@@ -6,6 +6,7 @@ import { ZonaTooltip } from "zona_tooltip.slint";
 // Barra lateral colapsada: Biblioteca, Crear lista, "Me gusta" y miniaturas de listas.
 export component Biblioteca inherits Rectangle {
     in property <[Lista]> listas;
+    callback me-gusta-elegido;
 
     background: Tema.superficie;
     border-radius: Tema.radio-panel;
@@ -59,6 +60,9 @@ export component Biblioteca inherits Rectangle {
                     }
                     ZonaTooltip {
                         tooltip: "Me gusta";
+                        clicked => {
+                            root.me-gusta-elegido();
+                        }
                     }
                 }
             }

@@ -1,11 +1,11 @@
-import { Tema } from "../tema.slint";
+import { Tema, AccesoRapido } from "../tema.slint";
 import { Portada } from "portada.slint";
 
 // Acceso rápido: portada a la izquierda, título en negrita y play verde al pasar el puntero.
+// Un clic reproduce el álbum.
 export component TarjetaAcceso inherits Rectangle {
-    in property <string> titulo;
-    in property <color> color-a;
-    in property <color> color-b;
+    in property <AccesoRapido> acceso;
+    callback pulsado;
 
     height: Tema.tamano-miniatura;
     border-radius: Tema.radio-fila;
@@ -18,12 +18,14 @@ export component TarjetaAcceso inherits Rectangle {
 
         Portada {
             width: Tema.tamano-miniatura;
-            color-a: root.color-a;
-            color-b: root.color-b;
+            color-a: root.acceso.color-a;
+            color-b: root.acceso.color-b;
+            imagen: root.acceso.portada;
+            tiene-imagen: root.acceso.tiene-portada;
         }
 
         Text {
-            text: root.titulo;
+            text: root.acceso.titulo;
             color: Tema.texto;
             font-size: Tema.texto-cuerpo;
             font-weight: Tema.peso-negrita;
@@ -54,5 +56,9 @@ export component TarjetaAcceso inherits Rectangle {
         }
     }
 
-    area := TouchArea { }
+    area := TouchArea {
+        clicked => {
+            root.pulsado();
+        }
+    }
 }
