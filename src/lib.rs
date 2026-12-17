@@ -1,5 +1,6 @@
 //! Onda: reproductor de música ligero en Rust y Slint.
 
+pub mod letras;
 mod muestra;
 
 slint::include_modules!();
