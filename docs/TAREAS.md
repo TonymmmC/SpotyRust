@@ -108,7 +108,7 @@ Depende de 04. Se detalla al terminar la 04.
 
 **Terminado cuando:** tests de `.lrc` sincronizado, texto plano y `linea_en` en verde.
 
-### [ ] 08 — APK de Android en CI (paralela, sin UI)
+### [x] 08 — APK de Android en CI (paralela, sin UI)
 
 - Empaquetar la app actual como APK con `cargo-apk` o `xbuild`; base de referencia:
   [heng30/slint-template](https://github.com/heng30/slint-template) (MIT).
