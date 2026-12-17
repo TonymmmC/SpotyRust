@@ -143,7 +143,8 @@ Primera versión usable en escritorio. Reemplaza `src/muestra.rs` por datos real
   si está vacío, los agregados más recientes). Recientes = álbumes agregados más recientes.
 - Chips: Todo (Inicio), Canciones (lista virtualizada con `ListView`: #, título, artista,
   álbum, duración), Álbumes (grilla), Artistas (grilla con imagen redonda).
-- Clic en tarjeta de álbum: reproduce el álbum. Doble clic en una canción: reproduce desde
+- Botón play verde de la tarjeta (hover): reproduce el álbum. Clic en la tarjeta: abre la vista
+  de álbum (tarea 13; hasta entonces, reproduce). Doble clic en una canción: reproduce desde
   ella con la lista visible como cola.
 - Barra de reproducción y panel derecho conectados a `reproductor`: los eventos llegan a la
   UI con `slint::invoke_from_event_loop` desde un hilo puente (sin timers en reposo). La UI
@@ -159,6 +160,56 @@ Primera versión usable en escritorio. Reemplaza `src/muestra.rs` por datos real
 **Terminado cuando:** con 1 000 pistas reales la app reproduce, cambia de pista y muestra la letra;
 el PR indica RAM (working set) tras escanear y tras 5 minutos de reproducción.
 
+### [ ] 13 — Vistas de detalle y navegación
+
+Después de la 10. Portar estructura y medidas de las páginas de álbum, playlist y artista de la
+referencia de DISENO.md.
+
+- Vista de álbum y de lista: cabecera con portada 232 px, tipo ("Álbum", "Lista"), título grande,
+  artista · año · N canciones, duración total; degradado del color dominante de la portada
+  (calculado en la miniatura de 64 px). Barra de acciones: play verde 56 px, aleatorio, "Me gusta",
+  `⋯`. Tabla virtualizada: #, título + artista, álbum, duración; fila en reproducción en acento
+  con ícono de ecualizador; hover muestra play en la columna #.
+- Vista de artista: cabecera con nombre, "Populares" (pistas más reproducidas según historial)
+  y grilla de álbumes del artista.
+- Navegación: pila de historial; botones Atrás y Adelante de la barra superior; Inicio vacía
+  la pila. Clic en artista o álbum dentro de cualquier fila navega a su vista.
+- Menú contextual (clic derecho en canción, álbum o lista): Agregar a la cola, Agregar a lista ▸,
+  Ir al artista, Ir al álbum, Mostrar en carpeta (solo escritorio). Al final y separado,
+  acciones destructivas.
+- Panel Cola (botón "Cola" de la barra de reproducción): reemplaza el panel derecho; secciones
+  "Sonando" y "A continuación"; quitar y reordenar arrastrando.
+
+**Terminado cuando:** capturas de álbum, artista, menú y cola en el PR; tests de la pila de navegación.
+
+### [ ] 12 — Listas propias
+
+Después de la 13.
+
+- Módulo `src/listas.rs` (lógica pura con tests): crear, renombrar, borrar, agregar, quitar y
+  reordenar pistas; guardado atómico en `listas.json` (escribir a temporal y renombrar).
+- Pistas referidas por ruta; si un archivo desaparece, la fila se muestra atenuada y no se
+  reproduce.
+- Botón "Crear lista" de la biblioteca: crea "Mi lista n.º N" y abre su vista con el título
+  editable. Portada: mosaico de las 4 primeras portadas.
+- Borrar: confirmación "¿Eliminar «Nombre»?" con botón "Eliminar lista".
+- Biblioteca lateral: "Me gusta" primero, luego listas por último uso.
+
+**Terminado cuando:** tests del módulo en verde y captura de una lista con canciones.
+
+### [ ] 14 — Configuración
+
+Después de la 12. Vista "Configuración" desde el menú `⋯` de la barra superior.
+
+- Secciones con rótulo corto: Biblioteca (carpetas de música: agregar y quitar varias;
+  botón "Reescanear"; total de canciones), Reproducción (reanudar la última cola al iniciar;
+  normalizar volumen si hay ReplayGain), Almacenamiento (tamaño de la caché; botón
+  "Vaciar caché"), Acerca de (versión, licencias de terceros).
+- Todo se guarda en `config.json` al cambiar, sin botón Guardar.
+- Textos según DISENO.md y sentence case.
+
+**Terminado cuando:** captura de la vista y cambios persistidos tras reiniciar.
+
 ### [ ] 09 — Versión móvil (Android)
 
 Después de la 10.
@@ -172,8 +223,11 @@ Después de la 10.
 
 **Terminado cuando:** el APK de CI escanea la música del teléfono y reproduce; capturas en el PR.
 
+## Orden
+
+10 → 13 → 12 → 14 → 06 → 09 → 11.
+
 ## Siguientes (se detallan al llegar)
 
 - 11 — Controles del sistema: teclas multimedia y panel del sistema en Windows (SMTC) y
   Linux (MPRIS); notificación y reproducción en segundo plano en Android.
-- 12 — Listas de reproducción propias.
