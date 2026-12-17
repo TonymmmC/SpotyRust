@@ -3,6 +3,7 @@
 pub mod biblioteca;
 pub mod letras;
 mod muestra;
+pub mod reproductor;
 
 slint::include_modules!();
 

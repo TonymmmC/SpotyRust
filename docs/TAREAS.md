@@ -79,7 +79,7 @@ Diseño en [DISENO.md](DISENO.md).
 
 **Terminado cuando:** tests de valores por defecto, agrupación por álbum y caché incremental en verde.
 
-### [ ] 05 — Motor de reproducción (paralela, sin UI)
+### [x] 05 — Motor de reproducción (paralela, sin UI)
 
 - Módulo `src/reproductor/`. Dependencia: `rodio` con decodificación symphonia
   (verificar features en la versión actual).
