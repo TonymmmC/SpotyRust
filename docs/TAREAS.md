@@ -223,9 +223,60 @@ Después de la 10.
 
 **Terminado cuando:** el APK de CI escanea la música del teléfono y reproduce; capturas en el PR.
 
+### [ ] 15 — Pantalla completa, minirreproductor y audio
+
+Después de la 14.
+
+- Pantalla completa (botón "Pantalla completa" de la barra de reproducción; Esc sale): fondo con
+  el color dominante de la portada, portada grande, título y artista, letra sincronizada grande
+  con la línea actual resaltada, controles y progreso abajo; se ocultan tras 3 s sin mover el ratón.
+- Minirreproductor (solo escritorio): ventana compacta siempre encima con portada, título,
+  controles y progreso; botón para volver a la ventana principal. Verificar en la doc de Slint
+  1.19 cómo fijar "siempre encima".
+- Reproducción sin pausas entre pistas del mismo álbum (encolar la siguiente antes de que termine).
+- Crossfade de 0 a 12 s (Configuración > Reproducción); desactivado dentro de un mismo álbum.
+- Ecualizador de 10 bandas con preajustes (Plano, Graves, Voz, Agudos) en Configuración;
+  filtros biquad en el hilo de audio, sin asignaciones por muestra.
+
+**Terminado cuando:** capturas de pantalla completa y minirreproductor; tests de la lógica de
+crossfade y de los coeficientes del ecualizador.
+
+### [ ] 16 — Datos de internet
+
+Después de la 15. Opción "Datos de internet" en Configuración, **desactivada por defecto**.
+
+- Cliente HTTP liviano y bloqueante en un hilo propio (`ureq` con rustls), sin runtime async.
+- Portadas que falten: MusicBrainz (búsqueda de release) + Cover Art Archive. Máximo
+  1 petición por segundo a MusicBrainz y User-Agent `Onda/<versión> (https://github.com/TonymmmC/SpotyRust)`.
+- Fotos de artista: imagen de Wikidata enlazada desde MusicBrainz.
+- Letras sincronizadas que falten: API pública de LRCLIB.
+- Todo se guarda en la caché; nunca modificar los archivos de música del usuario.
+- Sin conexión o con error: silencio, reintento en el próximo inicio. Sin diálogos.
+
+**Terminado cuando:** tests con respuestas grabadas (sin red en CI) y captura de un álbum sin portada
+local que la obtuvo.
+
+### [ ] 17 — Sincronización entre PC y teléfono (red local)
+
+Después de la 16. Se divide en tres PR en este orden.
+
+- **17a Emparejamiento:** descubrimiento por mDNS en la red local; emparejar con un código de
+  6 dígitos que muestra un dispositivo y se escribe en el otro; cifrado (TLS con certificado propio
+  fijado al emparejar, o Noise). Lista "Dispositivos" en Configuración con "Olvidar dispositivo".
+- **17b Datos:** sincronizar listas, Me gusta e historial. Identidad de pista independiente de la
+  ruta: artista + álbum + título + duración normalizados. Fusión por elemento con marca de tiempo
+  (gana el último cambio); borrados como lápidas. Pistas que no existen en un dispositivo: atenuadas.
+- **17c Control remoto:** botón de dispositivos en la barra de reproducción (como "Conectar a un
+  dispositivo"): ver qué suena en el otro y controlarlo (play, pausa, siguiente, volumen,
+  buscar). Cada dispositivo reproduce sus propios archivos.
+- Lógica de fusión pura con tests; sin servidor en internet.
+
+**Terminado cuando:** dos instancias en la misma red se emparejan, sincronizan y se controlan;
+tests de fusión en verde.
+
 ## Orden
 
-10 → 13 → 12 → 14 → 06 → 09 → 11.
+10 → 13 → 12 → 14 → 06 → 09 → 11 → 15 → 16 → 17.
 
 ## Siguientes (se detallan al llegar)
 
