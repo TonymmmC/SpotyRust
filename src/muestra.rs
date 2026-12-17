@@ -3,7 +3,8 @@
 
 use slint::{Color, ModelRc, SharedString, VecModel};
 
-use crate::{AccesoRapido, Album, Lista, Reproduciendo};
+use crate::estado::{EstadoUi, Pista};
+use crate::{AccesoRapido, Album, Lista, ModoRepetir};
 
 /// Par de colores para un degradado, generado a partir de un índice.
 ///
@@ -120,25 +121,28 @@ pub fn listas() -> ModelRc<Lista> {
     )
 }
 
-/// Canción en curso, con su lista y una letra corta inventada.
-pub fn actual() -> Reproduciendo {
+/// Estado inicial: una canción en pausa a los 0:45 de 3:03.
+pub fn estado() -> EstadoUi {
     let (color_a, color_b) = degradado(0);
-    Reproduciendo {
-        lista: "Tardes de lluvia".into(),
-        cancion: "Faro en la niebla".into(),
-        artista: "Lucía Ferrán".into(),
-        color_a,
-        color_b,
-        me_gusta: true,
-        letra: "La niebla baja despacio\nsobre el puerto dormido,\n\
-                y un faro cuenta los barcos\nque el mar no ha devuelto."
-            .into(),
-        posicion: "0:45".into(),
-        restante: "-2:18".into(),
-        progreso: 45.0 / 183.0,
-        volumen: 0.7,
+    EstadoUi {
+        pista: Pista {
+            lista: "Tardes de lluvia".into(),
+            cancion: "Faro en la niebla".into(),
+            artista: "Lucía Ferrán".into(),
+            color_a,
+            color_b,
+            me_gusta: true,
+            letra: "La niebla baja despacio\nsobre el puerto dormido,\n\
+                    y un faro cuenta los barcos\nque el mar no ha devuelto."
+                .into(),
+            duracion: 183,
+        },
         reproduciendo: false,
         aleatorio: true,
-        repetir: false,
+        repetir: ModoRepetir::Apagado,
+        posicion: 45,
+        volumen: 0.7,
+        silenciado: false,
+        chip: 0,
     }
 }

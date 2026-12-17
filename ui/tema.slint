@@ -23,6 +23,7 @@ export global Tema {
     out property <length> separacion: 8px;
     out property <length> tamano-miniatura: 48px; // portadas pequeñas y filas de acceso rápido
     out property <length> tamano-play: 32px; // botones circulares de reproducir
+    out property <length> tamano-play-tarjeta: 48px; // play verde de las tarjetas de Recientes
     out property <length> alto-textos-tarjeta: 60px; // textos bajo la portada de TarjetaAlbum
 
     out property <string> fuente: "Inter";
@@ -36,7 +37,9 @@ export global Tema {
     out property <int> peso-negrita: 700;
 }
 
-// Datos que llegan desde Rust (src/muestra.rs).
+// Datos que llegan desde Rust (src/muestra.rs y src/estado.rs).
+
+export enum ModoRepetir { apagado, lista, cancion }
 export struct AccesoRapido {
     titulo: string,
     color-a: color,
@@ -67,10 +70,11 @@ export struct Reproduciendo {
     posicion: string,
     restante: string,
     progreso: float,
-    volumen: float,
+    volumen: float, // volumen que se oye: 0 si está silenciado
+    silenciado: bool,
     reproduciendo: bool,
     aleatorio: bool,
-    repetir: bool,
+    repetir: ModoRepetir,
 }
 
 // Tooltip compartido: lo dibuja la ventana encima de todo para que ningún panel lo recorte.

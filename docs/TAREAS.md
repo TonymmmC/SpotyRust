@@ -50,7 +50,7 @@ Diseño en [DISENO.md](DISENO.md).
 
 **Terminado cuando:** captura a 1280 × 720 en el PR coincide con DISENO.md.
 
-### [ ] 03 — Interacción de la interfaz
+### [x] 03 — Interacción de la interfaz
 
 - Play/pausa alterna ícono y tooltip. Aleatorio y repetir alternan estado (acento + punto).
   Repetir cicla: apagado → lista → canción.
