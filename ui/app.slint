@@ -1,24 +1,42 @@
 // Ventana principal de Onda: layout completo de docs/DISENO.md con datos de muestra.
+// El estado vive en Rust (src/estado.rs); la interfaz solo emite callbacks.
 
 import "fuentes/Inter-Regular.ttf";
 import "fuentes/Inter-Bold.ttf";
 
-import { Tema, Tooltip, AccesoRapido, Album, Lista, Reproduciendo } from "tema.slint";
+import { Tema, Tooltip, AccesoRapido, Album, Lista, Reproduciendo, ModoRepetir } from "tema.slint";
 import { BarraSuperior } from "componentes/barra_superior.slint";
 import { Biblioteca } from "componentes/biblioteca.slint";
 import { Inicio } from "componentes/inicio.slint";
 import { PanelReproduciendo } from "componentes/panel_reproduciendo.slint";
 import { BarraReproduccion } from "componentes/barra_reproduccion.slint";
 
-export { Tema, AccesoRapido, Album, Lista, Reproduciendo }
+export { Tema, AccesoRapido, Album, Lista, Reproduciendo, ModoRepetir }
 
 export component VentanaPrincipal inherits Window {
     in property <[AccesoRapido]> accesos;
     in property <[Album]> recientes;
     in property <[Lista]> listas;
     in property <Reproduciendo> actual;
+    in property <int> chip-activo;
+
+    // Controles de reproducción.
+    callback alternar-reproduccion;
+    callback alternar-aleatorio;
+    callback ciclar-repetir;
+    callback buscar(float);
+    callback cambiar-volumen(float);
+    callback alternar-silencio;
+    callback chip-elegido(int);
+
+    // Ventana sin marco: la barra superior hace de barra de título.
+    callback minimizar;
+    callback alternar-maximizar;
+    callback cerrar;
 
     title: "Onda";
+    no-frame: true;
+    resize-border-width: 6px;
     min-width: 800px;
     min-height: 600px;
     preferred-width: 1280px;
@@ -39,7 +57,17 @@ export component VentanaPrincipal inherits Window {
     }
 
     VerticalLayout {
-        BarraSuperior { }
+        BarraSuperior {
+            minimizar => {
+                root.minimizar();
+            }
+            alternar-maximizar => {
+                root.alternar-maximizar();
+            }
+            cerrar => {
+                root.cerrar();
+            }
+        }
 
         HorizontalLayout {
             vertical-stretch: 1;
@@ -56,6 +84,10 @@ export component VentanaPrincipal inherits Window {
                 horizontal-stretch: 1;
                 accesos: root.accesos;
                 recientes: root.recientes;
+                chip-activo: root.chip-activo;
+                chip-elegido(indice) => {
+                    root.chip-elegido(indice);
+                }
                 color-destacado: root.accesos.length > 0 ? root.accesos[0].color-a : Tema.superficie;
             }
 
@@ -68,6 +100,24 @@ export component VentanaPrincipal inherits Window {
 
         BarraReproduccion {
             actual: root.actual;
+            alternar-reproduccion => {
+                root.alternar-reproduccion();
+            }
+            alternar-aleatorio => {
+                root.alternar-aleatorio();
+            }
+            ciclar-repetir => {
+                root.ciclar-repetir();
+            }
+            buscar(fraccion) => {
+                root.buscar(fraccion);
+            }
+            cambiar-volumen(volumen) => {
+                root.cambiar-volumen(volumen);
+            }
+            alternar-silencio => {
+                root.alternar-silencio();
+            }
         }
     }
 

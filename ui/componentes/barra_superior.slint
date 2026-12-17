@@ -2,8 +2,23 @@ import { Tema } from "../tema.slint";
 import { BotonIcono } from "boton_icono.slint";
 
 // Barra superior: menú y navegación, inicio y búsqueda al centro, controles de ventana.
+// Hace de barra de título de la ventana sin marco: se arrastra desde el fondo y el doble clic
+// maximiza o restaura.
 export component BarraSuperior inherits Rectangle {
+    callback minimizar;
+    callback alternar-maximizar;
+    callback cerrar;
+
     height: 56px;
+
+    // Detrás de todo, para que los botones y la búsqueda sigan recibiendo sus eventos.
+    WindowMoveArea {
+        TouchArea {
+            double-clicked => {
+                root.alternar-maximizar();
+            }
+        }
+    }
 
     // Izquierda: menú, atrás, adelante.
     HorizontalLayout {
@@ -88,7 +103,7 @@ export component BarraSuperior inherits Rectangle {
         }
     }
 
-    // Derecha: minimizar, maximizar, cerrar (funcionales en la tarea 03).
+    // Derecha: minimizar, maximizar y cerrar.
     HorizontalLayout {
         x: root.width - self.width - 8px;
         alignment: end;
@@ -96,15 +111,24 @@ export component BarraSuperior inherits Rectangle {
         BotonIcono {
             y: (parent.height - self.height) / 2;
             icono: @image-url("../iconos/minus.svg");
+            pulsado => {
+                root.minimizar();
+            }
         }
         BotonIcono {
             y: (parent.height - self.height) / 2;
             icono: @image-url("../iconos/square.svg");
             tamano-icono: 16px;
+            pulsado => {
+                root.alternar-maximizar();
+            }
         }
         BotonIcono {
             y: (parent.height - self.height) / 2;
             icono: @image-url("../iconos/x.svg");
+            pulsado => {
+                root.cerrar();
+            }
         }
     }
 }

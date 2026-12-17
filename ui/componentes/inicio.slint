@@ -10,7 +10,8 @@ export component Inicio inherits Rectangle {
     in property <[AccesoRapido]> accesos;
     in property <[Album]> recientes;
     in property <color> color-destacado;
-    in-out property <int> chip-activo: 0;
+    in property <int> chip-activo;
+    callback chip-elegido(int);
 
     property <length> margen: 16px;
     property <length> ancho: root.width - 2 * root.margen;
@@ -63,7 +64,7 @@ export component Inicio inherits Rectangle {
                 texto: nombre;
                 activo: i == root.chip-activo;
                 pulsado => {
-                    root.chip-activo = i;
+                    root.chip-elegido(i);
                 }
             }
         }

@@ -1,7 +1,7 @@
 import { Tema } from "../tema.slint";
 import { Portada } from "portada.slint";
 
-// Tarjeta de "Recientes": portada cuadrada, título y subtítulo debajo.
+// Tarjeta de "Recientes": portada cuadrada, título y subtítulo debajo; play verde en hover.
 export component TarjetaAlbum inherits Rectangle {
     in property <string> titulo;
     in property <string> subtitulo;
@@ -42,6 +42,25 @@ export component TarjetaAlbum inherits Rectangle {
         color: Tema.texto-secundario;
         font-size: Tema.texto-secundario-tam;
         overflow: elide;
+    }
+
+    // Play verde en la esquina de la portada: aparece y sube 8 px con el puntero encima.
+    Rectangle {
+        x: root.width - 16px - self.width;
+        y: root.width - 16px - self.height + (area.has-hover ? 0 : 8px);
+        width: Tema.tamano-play-tarjeta;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: Tema.acento;
+        opacity: area.has-hover ? 1 : 0;
+        animate opacity, y { duration: 150ms; }
+
+        Image {
+            source: @image-url("../iconos/play-relleno.svg");
+            width: 20px;
+            height: 20px;
+            colorize: #000000;
+        }
     }
 
     area := TouchArea { }

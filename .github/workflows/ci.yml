@@ -46,6 +46,14 @@ jobs:
       - name: Compilación release
         run: cargo build --release --locked
 
+      - name: Subir onda.exe
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v7
+        with:
+          name: onda-windows
+          path: target/release/onda.exe
+          if-no-files-found: error
+
   android:
     name: Android (aarch64)
     runs-on: ubuntu-latest

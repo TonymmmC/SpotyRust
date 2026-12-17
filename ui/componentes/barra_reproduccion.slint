@@ -1,12 +1,17 @@
-import { Tema, Reproduciendo } from "../tema.slint";
+import { Tema, Reproduciendo, ModoRepetir } from "../tema.slint";
 import { BotonIcono } from "boton_icono.slint";
 import { BotonPlay } from "boton_play.slint";
 import { Portada } from "portada.slint";
 
-// Barra fina de progreso o volumen (4 px), con el punto visible al pasar el puntero.
+// Barra fina de progreso o volumen (4 px) que se puede pulsar y arrastrar.
+// Con el puntero encima o al arrastrar, el relleno pasa a acento y aparece el punto.
 component Barra inherits Rectangle {
     in property <float> valor;
     in property <color> color-pista: Tema.pista;
+    // Fracción entre 0 y 1 donde se pulsó o hacia donde se arrastra.
+    callback cambiado(float);
+
+    property <bool> activa: area.has-hover || root.arrastrando;
 
     height: 12px;
 
@@ -23,10 +28,10 @@ component Barra inherits Rectangle {
         width: root.width * root.valor;
         height: 4px;
         border-radius: 2px;
-        background: area.has-hover ? Tema.acento : Tema.texto;
+        background: root.activa ? Tema.acento : Tema.texto;
     }
 
-    if area.has-hover: Rectangle {
+    if root.activa: Rectangle {
         x: root.width * root.valor - self.width / 2;
         width: 12px;
         height: 12px;
@@ -34,12 +39,40 @@ component Barra inherits Rectangle {
         background: Tema.texto;
     }
 
-    area := TouchArea { }
+    // Solo el botón izquierdo mueve el valor: otro botón ni salta ni arrastra.
+    property <bool> arrastrando;
+
+    area := TouchArea {
+        pointer-event(evento) => {
+            if (evento.button == PointerEventButton.left) {
+                if (evento.kind == PointerEventKind.down) {
+                    root.arrastrando = true;
+                    root.cambiado(clamp(self.mouse-x / root.width, 0, 1));
+                } else if (evento.kind == PointerEventKind.up) {
+                    root.arrastrando = false;
+                }
+            } else if (evento.kind == PointerEventKind.cancel) {
+                root.arrastrando = false;
+            }
+        }
+        moved => {
+            if (root.arrastrando) {
+                root.cambiado(clamp(self.mouse-x / root.width, 0, 1));
+            }
+        }
+    }
 }
 
 // Barra inferior: canción actual, controles con progreso y controles de volumen.
 export component BarraReproduccion inherits Rectangle {
     in property <Reproduciendo> actual;
+
+    callback alternar-reproduccion;
+    callback alternar-aleatorio;
+    callback ciclar-repetir;
+    callback buscar(float);
+    callback cambiar-volumen(float);
+    callback alternar-silencio;
 
     height: 72px;
 
@@ -93,6 +126,9 @@ export component BarraReproduccion inherits Rectangle {
                     tooltip: "Aleatorio";
                     activo: root.actual.aleatorio;
                     tamano-icono: 16px;
+                    pulsado => {
+                        root.alternar-aleatorio();
+                    }
                 }
                 BotonIcono {
                     icono: @image-url("../iconos/skip-back.svg");
@@ -101,17 +137,24 @@ export component BarraReproduccion inherits Rectangle {
                 }
                 BotonPlay {
                     reproduciendo: root.actual.reproduciendo;
+                    pulsado => {
+                        root.alternar-reproduccion();
+                    }
                 }
                 BotonIcono {
                     icono: @image-url("../iconos/skip-forward.svg");
                     tooltip: "Siguiente";
                     tamano-icono: 16px;
                 }
+                // Apagado → lista → canción (ícono con un 1).
                 BotonIcono {
-                    icono: @image-url("../iconos/repeat.svg");
+                    icono: root.actual.repetir == ModoRepetir.cancion ? @image-url("../iconos/repeat-1.svg") : @image-url("../iconos/repeat.svg");
                     tooltip: "Repetir";
-                    activo: root.actual.repetir;
+                    activo: root.actual.repetir != ModoRepetir.apagado;
                     tamano-icono: 16px;
+                    pulsado => {
+                        root.ciclar-repetir();
+                    }
                 }
             }
 
@@ -128,6 +171,9 @@ export component BarraReproduccion inherits Rectangle {
                 Barra {
                     horizontal-stretch: 1;
                     valor: root.actual.progreso;
+                    cambiado(fraccion) => {
+                        root.buscar(fraccion);
+                    }
                 }
                 Text {
                     width: 40px;
@@ -152,15 +198,21 @@ export component BarraReproduccion inherits Rectangle {
             }
             BotonIcono {
                 y: (parent.height - self.height) / 2;
-                icono: @image-url("../iconos/volume-2.svg");
+                icono: root.actual.silenciado ? @image-url("../iconos/volume-x.svg") : root.actual.volumen < 0.5 ? @image-url("../iconos/volume-1.svg") : @image-url("../iconos/volume-2.svg");
                 tooltip: "Silenciar";
                 tamano-icono: 16px;
+                pulsado => {
+                    root.alternar-silencio();
+                }
             }
             Barra {
                 y: (parent.height - self.height) / 2;
                 width: 93px;
                 valor: root.actual.volumen;
                 color-pista: Tema.pista-volumen;
+                cambiado(volumen) => {
+                    root.cambiar-volumen(volumen);
+                }
             }
             BotonIcono {
                 y: (parent.height - self.height) / 2;
