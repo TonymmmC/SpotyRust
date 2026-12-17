@@ -3018,8 +3018,11 @@ dependencies = [
 name = "onda"
 version = "0.1.0"
 dependencies = [
+ "image",
  "lofty",
  "lrc",
+ "serde",
+ "serde_json",
  "slint",
  "slint-build",
 ]
