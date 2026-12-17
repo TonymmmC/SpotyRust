@@ -40,6 +40,9 @@ jobs:
       - name: Clippy
         run: cargo clippy --locked -- -D warnings
 
+      - name: Tests
+        run: cargo test --locked
+
       - name: Compilación release
         run: cargo build --release --locked
 
