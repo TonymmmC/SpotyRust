@@ -11,7 +11,7 @@ Requiere Rust estable (edición 2024).
 ```sh
 cargo run              # depuración
 cargo build --release  # binario optimizado en target/release/onda
-cargo test             # pruebas del estado de la interfaz
+cargo test             # pruebas
 ```
 
 En Linux, compilar requiere las cabeceras de fontconfig (`libfontconfig1-dev` en Debian y
