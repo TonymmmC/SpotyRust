@@ -79,7 +79,10 @@ jobs:
       - name: Compilar APK de depuración (arm64)
         run: |
           export ANDROID_JAR="${ANDROID_HOME}/platforms/android-35/android.jar"
-          cargo apk build --lib --locked
+          # `cargo apk build` no acepta --locked: `cargo fetch --locked` falla antes si
+          # Cargo.lock no está al día, y la compilación usa entonces ese mismo lock.
+          cargo fetch --locked --target aarch64-linux-android
+          cargo apk build --lib
           ls -l target/debug/apk/onda.apk
 
       - name: Subir APK
