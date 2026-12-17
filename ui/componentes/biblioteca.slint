@@ -1,0 +1,74 @@
+import { Tema, Lista } from "../tema.slint";
+import { BotonIcono } from "boton_icono.slint";
+import { Portada } from "portada.slint";
+
+// Barra lateral colapsada: Biblioteca, Crear lista, "Me gusta" y miniaturas de listas.
+export component Biblioteca inherits Rectangle {
+    in property <[Lista]> listas;
+
+    background: Tema.superficie;
+    border-radius: Tema.radio-panel;
+    clip: true;
+
+    // Posición explícita: el contenido desplazable no debe dimensionar el panel.
+    Flickable {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        content-height: contenido.preferred-height;
+
+        contenido := VerticalLayout {
+            width: parent.width;
+            padding-top: 16px;
+            padding-bottom: 16px;
+            spacing: 12px;
+            alignment: start;
+
+            HorizontalLayout {
+                alignment: center;
+                BotonIcono {
+                    icono: @image-url("../iconos/library.svg");
+                    tooltip: "Biblioteca";
+                    tamano-icono: 24px;
+                }
+            }
+
+            HorizontalLayout {
+                alignment: center;
+                BotonIcono {
+                    icono: @image-url("../iconos/plus.svg");
+                    tooltip: "Crear lista";
+                    tamano-icono: 24px;
+                }
+            }
+
+            HorizontalLayout {
+                alignment: center;
+                Rectangle {
+                    width: 48px;
+                    height: 48px;
+                    border-radius: Tema.radio-fila;
+                    background: @linear-gradient(135deg, #450AF5 0%, #2D6FE0 100%);
+                    Image {
+                        source: @image-url("../iconos/heart-relleno.svg");
+                        width: 20px;
+                        height: 20px;
+                        colorize: Tema.texto;
+                    }
+                }
+            }
+
+            for lista in root.listas: HorizontalLayout {
+                alignment: center;
+                Portada {
+                    width: 48px;
+                    height: 48px;
+                    border-radius: Tema.radio-fila;
+                    color-a: lista.color-a;
+                    color-b: lista.color-b;
+                }
+            }
+        }
+    }
+}

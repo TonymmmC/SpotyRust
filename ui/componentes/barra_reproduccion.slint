@@ -1,0 +1,185 @@
+import { Tema, Reproduciendo } from "../tema.slint";
+import { BotonIcono } from "boton_icono.slint";
+import { Portada } from "portada.slint";
+
+// Barra fina de progreso o volumen (4 px), con el punto visible al pasar el puntero.
+component Barra inherits Rectangle {
+    in property <float> valor;
+    in property <color> color-pista: Tema.pista;
+
+    height: 12px;
+
+    Rectangle {
+        y: (parent.height - self.height) / 2;
+        height: 4px;
+        border-radius: 2px;
+        background: root.color-pista;
+    }
+
+    Rectangle {
+        x: 0;
+        y: (parent.height - self.height) / 2;
+        width: root.width * root.valor;
+        height: 4px;
+        border-radius: 2px;
+        background: area.has-hover ? Tema.acento : Tema.texto;
+    }
+
+    if area.has-hover: Rectangle {
+        x: root.width * root.valor - self.width / 2;
+        width: 12px;
+        height: 12px;
+        border-radius: 6px;
+        background: Tema.texto;
+    }
+
+    area := TouchArea { }
+}
+
+// Barra inferior: canción actual, controles con progreso y controles de volumen.
+export component BarraReproduccion inherits Rectangle {
+    in property <Reproduciendo> actual;
+
+    height: 72px;
+
+    HorizontalLayout {
+        padding-left: 16px;
+        padding-right: 16px;
+        spacing: 16px;
+
+        // Izquierda: portada y canción.
+        HorizontalLayout {
+            width: 30%;
+            spacing: 12px;
+            alignment: start;
+            Portada {
+                y: (parent.height - self.height) / 2;
+                width: 56px;
+                height: 56px;
+                border-radius: 4px;
+                color-a: root.actual.color-a;
+                color-b: root.actual.color-b;
+            }
+            VerticalLayout {
+                alignment: center;
+                spacing: 2px;
+                Text {
+                    text: root.actual.cancion;
+                    color: Tema.texto;
+                    font-size: Tema.texto-cuerpo;
+                    overflow: elide;
+                }
+                Text {
+                    text: root.actual.artista;
+                    color: Tema.texto-secundario;
+                    font-size: 12px;
+                    overflow: elide;
+                }
+            }
+        }
+
+        // Centro: controles y progreso.
+        VerticalLayout {
+            horizontal-stretch: 1;
+            alignment: center;
+            spacing: 4px;
+
+            HorizontalLayout {
+                alignment: center;
+                spacing: 16px;
+                BotonIcono {
+                    icono: @image-url("../iconos/shuffle.svg");
+                    tooltip: "Aleatorio";
+                    activo: root.actual.aleatorio;
+                    tamano-icono: 16px;
+                }
+                BotonIcono {
+                    icono: @image-url("../iconos/skip-back.svg");
+                    tooltip: "Anterior";
+                    tamano-icono: 16px;
+                }
+                Rectangle {
+                    width: 32px;
+                    height: 32px;
+                    border-radius: 16px;
+                    background: Tema.texto;
+                    Image {
+                        source: root.actual.reproduciendo ? @image-url("../iconos/pause-relleno.svg") : @image-url("../iconos/play-relleno.svg");
+                        width: 16px;
+                        height: 16px;
+                        colorize: #000000;
+                    }
+                    BotonIcono {
+                        opacity: 0;
+                        tooltip: root.actual.reproduciendo ? "Pausar" : "Reproducir";
+                    }
+                }
+                BotonIcono {
+                    icono: @image-url("../iconos/skip-forward.svg");
+                    tooltip: "Siguiente";
+                    tamano-icono: 16px;
+                }
+                BotonIcono {
+                    icono: @image-url("../iconos/repeat.svg");
+                    tooltip: "Repetir";
+                    activo: root.actual.repetir;
+                    tamano-icono: 16px;
+                }
+            }
+
+            HorizontalLayout {
+                spacing: 8px;
+                Text {
+                    width: 40px;
+                    text: root.actual.posicion;
+                    color: Tema.texto-secundario;
+                    font-size: 12px;
+                    horizontal-alignment: right;
+                    vertical-alignment: center;
+                }
+                Barra {
+                    horizontal-stretch: 1;
+                    valor: root.actual.progreso;
+                }
+                Text {
+                    width: 40px;
+                    text: root.actual.restante;
+                    color: Tema.texto-secundario;
+                    font-size: 12px;
+                    vertical-alignment: center;
+                }
+            }
+        }
+
+        // Derecha: cola, volumen y pantalla completa.
+        HorizontalLayout {
+            width: 30%;
+            alignment: end;
+            spacing: 8px;
+            BotonIcono {
+                y: (parent.height - self.height) / 2;
+                icono: @image-url("../iconos/list-music.svg");
+                tooltip: "Cola";
+                tamano-icono: 16px;
+            }
+            BotonIcono {
+                y: (parent.height - self.height) / 2;
+                icono: @image-url("../iconos/volume-2.svg");
+                tooltip: "Silenciar";
+                tamano-icono: 16px;
+            }
+            Barra {
+                y: (parent.height - self.height) / 2;
+                width: 93px;
+                valor: root.actual.volumen;
+                color-pista: Tema.pista-volumen;
+            }
+            BotonIcono {
+                y: (parent.height - self.height) / 2;
+                icono: @image-url("../iconos/maximize-2.svg");
+                tooltip: "Pantalla completa";
+                tamano-icono: 16px;
+            }
+        }
+    }
+}
