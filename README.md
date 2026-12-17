@@ -14,8 +14,8 @@ cargo build --release  # binario optimizado en target/release/onda
 cargo test             # pruebas
 ```
 
-En Linux, compilar requiere las cabeceras de fontconfig (`libfontconfig1-dev` en Debian y
-Ubuntu); ejecutar en X11 requiere además `libxkbcommon-x11-0`.
+En Linux, compilar requiere las cabeceras de fontconfig y ALSA (`libfontconfig1-dev` y
+`libasound2-dev` en Debian y Ubuntu); ejecutar en X11 requiere además `libxkbcommon-x11-0`.
 
 ### Android
 

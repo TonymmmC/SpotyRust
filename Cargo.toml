@@ -20,6 +20,17 @@ image = { version = "0.25.10", default-features = false, features = ["jpeg", "pn
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 
+# Reproducción: salida con cpal y decodificación con symphonia (mp3, flac, ogg/vorbis,
+# m4a/aac y wav). Sin `recording` ni `dither`, que el reproductor no usa.
+rodio = { version = "0.23.0", default-features = false, features = [
+    "playback",
+    "mp3",
+    "flac",
+    "vorbis",
+    "mp4",
+    "wav",
+] }
+
 # Escritorio: backend winit con el renderizador por software.
 [target.'cfg(not(target_os = "android"))'.dependencies]
 slint = { version = "1.19.1", default-features = false, features = [

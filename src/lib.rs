@@ -4,6 +4,7 @@ pub mod biblioteca;
 mod estado;
 pub mod letras;
 mod muestra;
+pub mod reproductor;
 
 use std::cell::RefCell;
 use std::rc::Rc;
