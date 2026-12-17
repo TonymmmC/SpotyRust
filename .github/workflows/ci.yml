@@ -58,13 +58,14 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Instalar cargo-ndk
+      - name: Instalar cargo-apk
         uses: taiki-e/install-action@v2
         with:
-          tool: cargo-ndk
+          tool: cargo-apk
 
       # El backend Android de Slint compila un helper Java en su build.rs: necesita
-      # android.jar (plataforma del SDK) y d8 (build-tools). Se instalan versiones fijas.
+      # android.jar (plataforma del SDK) y d8 (build-tools). cargo-apk usa la misma plataforma
+      # (targetSdkVersion 35) para empaquetar. Se instalan versiones fijas.
       - name: Plataforma y build-tools del SDK de Android
         run: |
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
@@ -73,12 +74,23 @@ jobs:
         env:
           ANDROID_BUILD_TOOLS_VERSION: 35.0.0
 
-      # cargo-ndk reemplaza ANDROID_PLATFORM por el nivel de API mínimo del NDK, así que
-      # el build.rs no encuentra la plataforma por nombre: se le indica android.jar directo.
-      - name: Comprobar compilación para Android
-        env:
-          ANDROID_BUILD_TOOLS_VERSION: 35.0.0
+      # El APK incluye la compilación completa para aarch64, así que sustituye al `check`.
+      # Se indica android.jar directo para que el build.rs no dependa de ANDROID_PLATFORM.
+      - name: Compilar APK de depuración (arm64)
         run: |
-          export ANDROID_NDK_HOME="${ANDROID_NDK_ROOT}"
           export ANDROID_JAR="${ANDROID_HOME}/platforms/android-35/android.jar"
-          cargo ndk -t arm64-v8a check
+          # `cargo apk build` no acepta --locked: `cargo fetch --locked` falla antes si
+          # Cargo.lock no está al día, y la compilación usa entonces ese mismo lock.
+          cargo fetch --locked --target aarch64-linux-android
+          cargo apk build --lib
+          ls -l target/debug/apk/onda.apk
+          # Manifiesto del APK (paquete, nombre, SDK y permisos), para revisarlo en el log.
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump xmltree \
+            target/debug/apk/onda.apk AndroidManifest.xml
+
+      - name: Subir APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: onda-debug-arm64-apk
+          path: target/debug/apk/onda.apk
+          if-no-files-found: error
