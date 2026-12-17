@@ -36,6 +36,39 @@ pub(crate) fn normalizar(texto: &str) -> String {
     texto.trim().to_lowercase()
 }
 
+/// Clave de orden: sin mayúsculas ni acentos, para que "Ámbar" vaya antes que "Zafiro".
+/// Solo ordena; la agrupación usa [`normalizar`], que conserva los acentos.
+pub(crate) fn clave_orden(texto: &str) -> String {
+    texto
+        .trim()
+        .chars()
+        .flat_map(char::to_lowercase)
+        .map(sin_acento)
+        .collect()
+}
+
+/// Letra base de las vocales y consonantes con diacríticos del latín más comunes.
+fn sin_acento(letra: char) -> char {
+    match letra {
+        'á' | 'à' | 'â' | 'ä' | 'ã' | 'å' | 'ā' | 'ă' | 'ą' => 'a',
+        'é' | 'è' | 'ê' | 'ë' | 'ē' | 'ė' | 'ę' | 'ě' => 'e',
+        'í' | 'ì' | 'î' | 'ï' | 'ī' | 'į' | 'ı' => 'i',
+        'ó' | 'ò' | 'ô' | 'ö' | 'õ' | 'ø' | 'ō' | 'ő' => 'o',
+        'ú' | 'ù' | 'û' | 'ü' | 'ū' | 'ů' | 'ű' | 'ų' => 'u',
+        'ý' | 'ÿ' => 'y',
+        'ç' | 'ć' | 'č' => 'c',
+        'ñ' | 'ń' | 'ň' => 'n',
+        'ś' | 'š' | 'ş' => 's',
+        'ź' | 'ż' | 'ž' => 'z',
+        'ď' => 'd',
+        'ğ' => 'g',
+        'ł' | 'ľ' => 'l',
+        'ř' => 'r',
+        'ť' => 't',
+        otra => otra,
+    }
+}
+
 /// Agrupa las pistas en álbumes (ordenados por artista, año y título) y en artistas
 /// (ordenados por nombre).
 pub(crate) fn agrupar(pistas: &[Pista]) -> (Vec<Album>, Vec<Artista>) {
@@ -81,17 +114,19 @@ fn agrupar_albumes(pistas: &[Pista]) -> Vec<Album> {
             (
                 pista.disco.unwrap_or(1),
                 pista.numero.unwrap_or(u32::MAX),
-                normalizar(&pista.titulo),
+                clave_orden(&pista.titulo),
                 pista.ruta.clone(),
             )
         });
     }
-    // Sin año va después de los que tienen año.
+    // Sin año va después de los que tienen año. Los empates sin acentos se resuelven con ellos.
     albumes.sort_by_cached_key(|album| {
         (
+            clave_orden(&album.artista),
             normalizar(&album.artista),
             album.anio.is_none(),
             album.anio,
+            clave_orden(&album.titulo),
             normalizar(&album.titulo),
         )
     });
@@ -123,7 +158,9 @@ fn agrupar_artistas(pistas: &[Pista], albumes: &[Album]) -> Vec<Artista> {
         }
     }
 
-    artistas.sort_by_cached_key(|artista| normalizar(&artista.nombre));
+    // Con la misma clave sin acentos ("Ambar" y "Ámbar"), el orden se desempata con acentos.
+    artistas
+        .sort_by_cached_key(|artista| (clave_orden(&artista.nombre), normalizar(&artista.nombre)));
     artistas
 }
 
@@ -228,6 +265,22 @@ mod tests {
         assert!(artistas[0].albumes.is_empty());
         assert_eq!(artistas[2].albumes, vec![0]);
         assert_eq!(artistas[2].pistas, vec![0, 1]);
+    }
+
+    #[test]
+    fn el_orden_ignora_acentos_pero_la_agrupacion_no() {
+        let pistas = vec![
+            pista("1.mp3", "Zafiro", "Uno", 1, None),
+            pista("2.mp3", "Ámbar", "Éter", 1, None),
+            pista("3.mp3", "Ámbar", "Duna", 1, None),
+            pista("4.mp3", "Ambar", "Mar", 1, None),
+        ];
+        let (albumes, artistas) = agrupar(&pistas);
+        let titulos: Vec<_> = albumes.iter().map(|a| a.titulo.as_str()).collect();
+        assert_eq!(titulos, ["Mar", "Duna", "Éter", "Uno"]);
+        let nombres: Vec<_> = artistas.iter().map(|a| a.nombre.as_str()).collect();
+        assert_eq!(nombres, ["Ambar", "Ámbar", "Zafiro"]);
+        assert_eq!(clave_orden(" Ñandú Çé "), "nandu ce");
     }
 
     #[test]

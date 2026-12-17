@@ -66,7 +66,7 @@ fn escanear_con_progreso(
     mut avisar: impl FnMut(Progreso),
 ) -> Biblioteca {
     let mut errores = Vec::new();
-    let archivos = listar(raiz, &mut errores);
+    let Listado { archivos, fallidas } = listar(raiz, &mut errores);
     let total = archivos.len();
     avisar(Progreso {
         procesados: 0,
@@ -96,11 +96,21 @@ fn escanear_con_progreso(
         });
     }
 
-    if let Err(mensaje) = cache::guardar(&ruta_cache, &entradas) {
-        errores.push(ErrorArchivo {
-            ruta: ruta_cache,
-            mensaje,
-        });
+    // Si la raíz no se pudo leer (tarjeta SD o USB sin montar), la caché queda como estaba.
+    // Si falló una subcarpeta, se conservan sus entradas previas para no releerla entera
+    // cuando vuelva; no entran en la biblioteca porque ahora no se pueden abrir.
+    let raiz_fallida = fallidas.iter().any(|carpeta| carpeta == raiz);
+    if !raiz_fallida {
+        let conservadas = conservar_bajo(previas, &fallidas);
+        let pistas_nuevas = entradas.len();
+        entradas.extend(conservadas);
+        if let Err(mensaje) = cache::guardar(&ruta_cache, &entradas) {
+            errores.push(ErrorArchivo {
+                ruta: ruta_cache,
+                mensaje,
+            });
+        }
+        entradas.truncate(pistas_nuevas);
     }
 
     let pistas: Vec<Pista> = entradas.into_iter().map(|entrada| entrada.pista).collect();
@@ -155,6 +165,20 @@ fn procesar(
     Ok(Entrada { huella, pista })
 }
 
+/// Entradas previas de la caché que están dentro de alguna carpeta que no se pudo leer.
+fn conservar_bajo(previas: HashMap<PathBuf, Entrada>, fallidas: &[PathBuf]) -> Vec<Entrada> {
+    let mut conservadas: Vec<Entrada> = previas
+        .into_values()
+        .filter(|entrada| {
+            fallidas
+                .iter()
+                .any(|carpeta| entrada.pista.ruta.starts_with(carpeta))
+        })
+        .collect();
+    conservadas.sort_by(|a, b| a.pista.ruta.cmp(&b.pista.ruta));
+    conservadas
+}
+
 /// La portada del álbum de la pista ya está guardada (se comprueba en disco una vez por álbum).
 fn portada_lista(pista: &Pista, cache: &Path, portadas_listas: &mut HashSet<String>) -> bool {
     let id = portadas::id_portada(pista.artista_del_album(), &pista.album);
@@ -168,19 +192,29 @@ fn portada_lista(pista: &Pista, cache: &Path, portadas_listas: &mut HashSet<Stri
     existe
 }
 
-/// Archivos de audio bajo `raiz`, ordenados por ruta. Ignora archivos y carpetas ocultos y
-/// no sigue enlaces a carpetas (evita ciclos).
-fn listar(raiz: &Path, errores: &mut Vec<ErrorArchivo>) -> Vec<PathBuf> {
+/// Resultado de recorrer la raíz.
+struct Listado {
+    /// Archivos de audio, ordenados por ruta.
+    archivos: Vec<PathBuf>,
+    /// Carpetas que no se pudieron leer, o leer completas.
+    fallidas: Vec<PathBuf>,
+}
+
+/// Archivos de audio bajo `raiz`. Ignora archivos y carpetas ocultos y no sigue enlaces a
+/// carpetas (evita ciclos).
+fn listar(raiz: &Path, errores: &mut Vec<ErrorArchivo>) -> Listado {
     let mut archivos = Vec::new();
+    let mut fallidas = Vec::new();
     let mut pendientes = vec![raiz.to_path_buf()];
     while let Some(carpeta) = pendientes.pop() {
         let lectura = match fs::read_dir(&carpeta) {
             Ok(lectura) => lectura,
             Err(error) => {
                 errores.push(ErrorArchivo {
-                    ruta: carpeta,
+                    ruta: carpeta.clone(),
                     mensaje: error.to_string(),
                 });
+                fallidas.push(carpeta);
                 continue;
             }
         };
@@ -188,10 +222,14 @@ fn listar(raiz: &Path, errores: &mut Vec<ErrorArchivo>) -> Vec<PathBuf> {
             let entrada = match entrada {
                 Ok(entrada) => entrada,
                 Err(error) => {
+                    // El listado de esta carpeta quedó incompleto.
                     errores.push(ErrorArchivo {
                         ruta: carpeta.clone(),
                         mensaje: error.to_string(),
                     });
+                    if fallidas.last() != Some(&carpeta) {
+                        fallidas.push(carpeta.clone());
+                    }
                     continue;
                 }
             };
@@ -202,10 +240,12 @@ fn listar(raiz: &Path, errores: &mut Vec<ErrorArchivo>) -> Vec<PathBuf> {
             let tipo = match entrada.file_type() {
                 Ok(tipo) => tipo,
                 Err(error) => {
+                    // Puede ser una carpeta: se trata como no leída.
                     errores.push(ErrorArchivo {
-                        ruta,
+                        ruta: ruta.clone(),
                         mensaje: error.to_string(),
                     });
+                    fallidas.push(ruta);
                     continue;
                 }
             };
@@ -217,7 +257,7 @@ fn listar(raiz: &Path, errores: &mut Vec<ErrorArchivo>) -> Vec<PathBuf> {
         }
     }
     archivos.sort();
-    archivos
+    Listado { archivos, fallidas }
 }
 
 /// La ruta tiene una de las [`EXTENSIONES`] de audio.
@@ -495,6 +535,55 @@ mod tests {
         let procesados: Vec<usize> = avances.iter().map(|a| a.procesados).collect();
         assert_eq!(procesados, [0, 1, 2, 3]);
         assert!(avances.iter().all(|a| a.total == 3));
+    }
+
+    #[test]
+    fn raiz_sin_montar_no_pisa_la_cache() {
+        let base = Temporal::nueva("sin-montar");
+        let musica = base.0.join("musica");
+        let cache = base.0.join("cache");
+        escribir_wav(&musica.join("a.wav"), 80);
+        escribir_wav(&musica.join("sub/b.wav"), 80);
+        assert_eq!(escanear(&musica, &cache).pistas.len(), 2);
+        let ruta_cache = cache.join(cache::ARCHIVO);
+        let antes = fs::read(&ruta_cache).unwrap();
+
+        // La raíz desaparece (tarjeta SD retirada): biblioteca vacía, caché intacta.
+        fs::rename(&musica, base.0.join("retirada")).unwrap();
+        let biblioteca = escanear(&musica, &cache);
+        assert!(biblioteca.pistas.is_empty());
+        assert_eq!(biblioteca.errores.len(), 1);
+        assert_eq!(fs::read(&ruta_cache).unwrap(), antes);
+
+        // Vuelve: se reutiliza la caché.
+        fs::rename(base.0.join("retirada"), &musica).unwrap();
+        assert_eq!(escanear(&musica, &cache).pistas.len(), 2);
+    }
+
+    #[test]
+    fn conserva_entradas_bajo_carpetas_fallidas() {
+        let entrada = |ruta: &str| Entrada {
+            huella: Huella {
+                tamano: 1,
+                modificado: Some((1, 0)),
+            },
+            pista: Pista::desde_etiquetas(PathBuf::from(ruta), Default::default()),
+        };
+        let previas: HashMap<PathBuf, Entrada> = [
+            "m/usb/b.mp3",
+            "m/usb/a.mp3",
+            "m/borrada.mp3",
+            "m/usb2/c.mp3",
+        ]
+        .into_iter()
+        .map(|ruta| (PathBuf::from(ruta), entrada(ruta)))
+        .collect();
+        let conservadas = conservar_bajo(previas, &[PathBuf::from("m/usb")]);
+        let rutas: Vec<_> = conservadas.iter().map(|e| e.pista.ruta.clone()).collect();
+        assert_eq!(
+            rutas,
+            [PathBuf::from("m/usb/a.mp3"), PathBuf::from("m/usb/b.mp3")]
+        );
     }
 
     #[test]

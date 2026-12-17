@@ -5,6 +5,13 @@
 //!
 //! Las rutas de la música y de la caché llegan como parámetro porque Android usa otras.
 //! En la caché quedan `biblioteca.json` y las miniaturas en `portadas/`.
+//!
+//! Límites conocidos:
+//! - No se siguen los enlaces simbólicos a carpetas (evita ciclos); los enlaces a archivos sí.
+//! - Las miniaturas ya guardadas no se actualizan: si cambia la portada embebida de un álbum,
+//!   se sigue usando la anterior hasta borrar su archivo en `portadas/`.
+//! - Si la raíz no se puede leer, `biblioteca.json` no se modifica; si falla una subcarpeta,
+//!   se conservan en la caché sus entradas previas.
 
 mod cache;
 mod escaneo;
