@@ -1,6 +1,7 @@
 //! Onda: reproductor de música ligero en Rust y Slint.
 
 mod estado;
+pub mod letras;
 mod muestra;
 
 use std::cell::RefCell;

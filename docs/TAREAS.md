@@ -99,7 +99,7 @@ Diseño en [DISENO.md](DISENO.md).
 
 Depende de 04. Se detalla al terminar la 04.
 
-### [ ] 07 — Letras (paralela, sin UI)
+### [x] 07 — Letras (paralela, sin UI)
 
 - Módulo `src/letras.rs`. Dependencias: crate `lrc`; `lofty` para letra embebida.
 - `cargar(ruta_audio) -> Option<Letra>`: primero `.lrc` con el mismo nombre; si no, letra

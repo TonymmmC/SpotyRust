@@ -10,6 +10,11 @@ publish = false
 # `cdylib` para la librería nativa de Android, `rlib` para el binario de escritorio.
 crate-type = ["cdylib", "rlib"]
 
+[dependencies]
+# Letras: etiquetas embebidas (USLT y equivalentes) y formato LRC.
+lofty = "0.26.0"
+lrc = "0.2.0"
+
 # Escritorio: backend winit con el renderizador por software.
 [target.'cfg(not(target_os = "android"))'.dependencies]
 slint = { version = "1.19.1", default-features = false, features = [
