@@ -11,9 +11,14 @@ publish = false
 crate-type = ["cdylib", "rlib"]
 
 [dependencies]
-# Letras: etiquetas embebidas (USLT y equivalentes) y formato LRC.
+# Etiquetas de audio (biblioteca y letras embebidas).
 lofty = "0.26.0"
+# Letras: formato LRC.
 lrc = "0.2.0"
+# Biblioteca: miniaturas de portada (solo JPEG y PNG) y caché JSON.
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
+serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
 
 # Escritorio: backend winit con el renderizador por software.
 [target.'cfg(not(target_os = "android"))'.dependencies]
