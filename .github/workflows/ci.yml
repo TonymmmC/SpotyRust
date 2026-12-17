@@ -84,6 +84,9 @@ jobs:
           cargo fetch --locked --target aarch64-linux-android
           cargo apk build --lib
           ls -l target/debug/apk/onda.apk
+          # Paquete, nombre, SDK y permisos del manifiesto, para revisarlos en el log.
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging target/debug/apk/onda.apk \
+            | grep -E "^(package|application-label|sdkVersion|targetSdkVersion|uses-permission|native-code)"
 
       - name: Subir APK
         uses: actions/upload-artifact@v7
