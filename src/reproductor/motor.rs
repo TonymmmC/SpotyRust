@@ -77,6 +77,7 @@ struct Motor {
     generacion: u64,
     interno: Sender<Mensaje>,
     eventos: Sender<Evento>,
+    /// Última emisión de `Posicion`, conservada entre pistas.
     ultima_posicion: Option<Instant>,
     /// Hay que emitir la posición aunque esté en pausa (tras `Buscar`).
     posicion_pendiente: bool,
@@ -270,8 +271,9 @@ impl Motor {
             let _ = aviso.send(Mensaje::Terminada(generacion));
         })));
 
+        // `ultima_posicion` no se reinicia: el límite de 4 por segundo vale también
+        // al cambiar de pista seguido.
         self.player = Some(player);
-        self.ultima_posicion = None;
         self.emitir(Evento::PistaCambiada {
             indice,
             ruta,

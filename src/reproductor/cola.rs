@@ -367,11 +367,75 @@ mod tests {
         c.establecer_aleatorio(false);
         assert!(!c.aleatorio());
         assert_eq!(c.orden(), (0..10).collect::<Vec<_>>().as_slice());
-        // Conserva la pista actual y sigue desde ella en orden original.
+        // Conserva la pista actual y sigue desde ella en orden original (con Lista,
+        // para que la comprobación valga aunque la actual sea la última).
         assert_eq!(c.indice_actual(), Some(actual));
-        if actual + 1 < 10 {
-            assert_eq!(c.siguiente(), Some(actual + 1));
+        c.establecer_repetir(ModoRepetir::Lista);
+        assert_eq!(c.siguiente(), Some((actual + 1) % 10));
+    }
+
+    #[test]
+    fn ciclos_de_aleatorio_restauran_el_orden_original() {
+        let original: Vec<usize> = (0..12).collect();
+        let mut c = cola(12, 5);
+        for vuelta in 0..5 {
+            c.establecer_aleatorio(true);
+            let actual = c.indice_actual().unwrap();
+            assert_eq!(c.orden()[0], actual, "vuelta {vuelta}");
+            let mut ordenado = c.orden().to_vec();
+            ordenado.sort_unstable();
+            assert_eq!(ordenado, original, "vuelta {vuelta}");
+
+            // Avanza algo dentro del orden mezclado antes de desactivar.
+            for _ in 0..vuelta {
+                c.siguiente();
+            }
+            let actual = c.indice_actual().unwrap();
+            c.establecer_aleatorio(false);
+            assert_eq!(c.orden(), original.as_slice(), "vuelta {vuelta}");
+            assert_eq!(c.indice_actual(), Some(actual), "vuelta {vuelta}");
         }
+    }
+
+    #[test]
+    fn una_pista_sin_repetir() {
+        let mut c = cola(1, 0);
+        assert_eq!(c.siguiente(), None);
+        assert_eq!(c.al_terminar(), None);
+        assert_eq!(c.anterior(Duration::ZERO), Anterior::Reiniciar);
+        assert_eq!(c.anterior(Duration::from_secs(10)), Anterior::Reiniciar);
+        assert_eq!(c.indice_actual(), Some(0));
+    }
+
+    #[test]
+    fn una_pista_con_repetir_lista() {
+        let mut c = cola(1, 0);
+        c.establecer_repetir(ModoRepetir::Lista);
+        assert_eq!(c.siguiente(), Some(0));
+        assert_eq!(c.al_terminar(), Some(0));
+        assert_eq!(c.anterior(Duration::ZERO), Anterior::Pista(0));
+        assert_eq!(c.anterior(Duration::from_secs(10)), Anterior::Reiniciar);
+    }
+
+    #[test]
+    fn una_pista_con_repetir_cancion() {
+        let mut c = cola(1, 0);
+        c.establecer_repetir(ModoRepetir::Cancion);
+        assert_eq!(c.al_terminar(), Some(0));
+        assert_eq!(c.siguiente(), Some(0));
+        assert_eq!(c.anterior(Duration::ZERO), Anterior::Pista(0));
+        assert_eq!(c.anterior(Duration::from_secs(10)), Anterior::Reiniciar);
+    }
+
+    #[test]
+    fn una_pista_con_aleatorio() {
+        let mut c = cola(1, 0);
+        c.establecer_aleatorio(true);
+        assert_eq!(c.orden(), &[0]);
+        assert_eq!(c.siguiente(), None);
+        c.establecer_aleatorio(false);
+        assert_eq!(c.orden(), &[0]);
+        assert_eq!(c.indice_actual(), Some(0));
     }
 
     #[test]
