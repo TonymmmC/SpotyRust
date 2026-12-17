@@ -60,6 +60,36 @@ pub fn escanear_en_hilo(raiz: PathBuf, cache: PathBuf) -> io::Result<Escaneo> {
     Ok(Escaneo { progreso, hilo })
 }
 
+/// Biblioteca guardada en la caché para las pistas bajo `raiz`, sin leer la música ni
+/// comprobar los archivos: sirve para mostrarla al instante mientras corre el escaneo.
+/// Sin caché, o si no se puede leer, devuelve una biblioteca vacía.
+pub fn cargar_cache(raiz: &Path, cache: &Path) -> Biblioteca {
+    let ruta_cache = cache.join(cache::ARCHIVO);
+    let (entradas, errores) = match cache::cargar(&ruta_cache) {
+        Ok(entradas) => (entradas, Vec::new()),
+        Err(mensaje) => (
+            HashMap::new(),
+            vec![ErrorArchivo {
+                ruta: ruta_cache,
+                mensaje,
+            }],
+        ),
+    };
+    let mut pistas: Vec<Pista> = entradas
+        .into_values()
+        .map(|entrada| entrada.pista)
+        .filter(|pista| pista.ruta.starts_with(raiz))
+        .collect();
+    pistas.sort_by(|a, b| a.ruta.cmp(&b.ruta));
+    let (albumes, artistas) = indice::agrupar(&pistas);
+    Biblioteca {
+        pistas,
+        albumes,
+        artistas,
+        errores,
+    }
+}
+
 fn escanear_con_progreso(
     raiz: &Path,
     cache: &Path,
@@ -501,6 +531,28 @@ mod tests {
         let guardada = cache::cargar(&ruta_cache).unwrap();
         assert_eq!(guardada.len(), 3);
         assert!(!guardada.contains_key(&borrada));
+    }
+
+    #[test]
+    fn cargar_cache_devuelve_lo_escaneado_bajo_la_raiz() {
+        let musica = Temporal::nueva("cargar-cache-musica");
+        let cache = Temporal::nueva("cargar-cache-cache");
+        assert!(cargar_cache(&musica.0, &cache.0).pistas.is_empty());
+
+        escribir_wav(&musica.0.join("b.wav"), 800);
+        escribir_wav(&musica.0.join("sub/a.wav"), 800);
+        let escaneada = escanear(&musica.0, &cache.0);
+        assert_eq!(escaneada.pistas.len(), 2);
+
+        let guardada = cargar_cache(&musica.0, &cache.0);
+        assert_eq!(guardada.pistas, escaneada.pistas);
+        assert_eq!(guardada.albumes, escaneada.albumes);
+        assert_eq!(guardada.artistas, escaneada.artistas);
+
+        // Otra carpeta de música no ve las pistas de esta.
+        let otra = musica.0.join("sub");
+        assert_eq!(cargar_cache(&otra, &cache.0).pistas.len(), 1);
+        assert!(cargar_cache(&cache.0, &cache.0).pistas.is_empty());
     }
 
     #[test]

@@ -1,8 +1,27 @@
-// Portada generada: degradado diagonal entre dos colores, sin imágenes de terceros.
+// Portada de álbum: la miniatura de la caché si existe; si no, un degradado diagonal
+// entre dos colores, sin imágenes de terceros.
 
 export component Portada inherits Rectangle {
     in property <color> color-a;
     in property <color> color-b;
+    in property <image> imagen;
+    in property <bool> tiene-imagen;
     background: @linear-gradient(135deg, root.color-a 0%, root.color-b 100%);
     clip: true;
+
+    // Recorte propio con el mismo radio: el de la portada no redondea la imagen cuando el
+    // radio lo fija quien la usa.
+    if root.tiene-imagen: Rectangle {
+        width: parent.width;
+        height: parent.height;
+        border-radius: root.border-radius;
+        clip: true;
+
+        Image {
+            width: parent.width;
+            height: parent.height;
+            source: root.imagen;
+            image-fit: cover;
+        }
+    }
 }

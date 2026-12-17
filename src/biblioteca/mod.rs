@@ -2,6 +2,7 @@
 //!
 //! - [`escanear`] recorre una carpeta y devuelve la [`Biblioteca`] completa.
 //! - [`escanear_en_hilo`] hace lo mismo en un hilo propio e informa el [`Progreso`] por canal.
+//! - [`cargar_cache`] devuelve lo guardado en la caché, sin leer la música.
 //!
 //! Las rutas de la música y de la caché llegan como parámetro porque Android usa otras.
 //! En la caché quedan `biblioteca.json` y las miniaturas en `portadas/`.
@@ -22,7 +23,10 @@ pub mod portadas;
 
 use std::path::PathBuf;
 
-pub use escaneo::{EXTENSIONES, Escaneo, Progreso, escanear, escanear_en_hilo};
+pub use escaneo::{EXTENSIONES, Escaneo, Progreso, cargar_cache, escanear, escanear_en_hilo};
+/// Agrupación de pistas en álbumes y artistas, para los tests de otros módulos.
+#[cfg(test)]
+pub(crate) use indice::agrupar as agrupar_para_tests;
 pub use indice::{Album, Artista};
 pub use pista::{ALBUM_DESCONOCIDO, ARTISTA_DESCONOCIDO, Etiquetas, Pista};
 

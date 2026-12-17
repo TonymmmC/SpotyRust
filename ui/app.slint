@@ -1,27 +1,44 @@
-// Ventana principal de Onda: layout completo de docs/DISENO.md con datos de muestra.
-// El estado vive en Rust (src/estado.rs); la interfaz solo emite callbacks.
+// Ventana principal de Onda: layout completo de docs/DISENO.md con la biblioteca real.
+// El estado vive en Rust (src/app.rs y src/estado.rs); la interfaz solo emite callbacks.
 
 import "fuentes/Inter-Regular.ttf";
 import "fuentes/Inter-Bold.ttf";
 
-import { Tema, Tooltip, AccesoRapido, Album, Lista, Reproduciendo, ModoRepetir } from "tema.slint";
+import { Tema, Tooltip, AccesoRapido, Album, Cancion, Lista, Reproduciendo, ModoRepetir } from "tema.slint";
 import { BarraSuperior } from "componentes/barra_superior.slint";
 import { Biblioteca } from "componentes/biblioteca.slint";
-import { Inicio } from "componentes/inicio.slint";
+import { Centro } from "componentes/centro.slint";
 import { PanelReproduciendo } from "componentes/panel_reproduciendo.slint";
 import { BarraReproduccion } from "componentes/barra_reproduccion.slint";
 
-export { Tema, AccesoRapido, Album, Lista, Reproduciendo, ModoRepetir }
+export { Tema, AccesoRapido, Album, Cancion, Lista, Reproduciendo, ModoRepetir }
 
 export component VentanaPrincipal inherits Window {
     in property <[AccesoRapido]> accesos;
     in property <[Album]> recientes;
+    in property <[Album]> albumes;
+    in property <[Album]> artistas;
+    in property <[Cancion]> canciones;
+    // Posición en `canciones` de la que suena, o -1.
+    in property <int> cancion-actual: -1;
     in property <[Lista]> listas;
     in property <Reproduciendo> actual;
     in property <int> chip-activo;
+    // Sin pistas y sin escaneo en curso: estado vacío en el centro.
+    in property <bool> biblioteca-vacia;
+    // Escaneo en curso y su avance (0 a 1), para la barra fina bajo la barra superior.
+    in property <bool> escaneando;
+    in property <float> progreso-escaneo;
+    // Letra de la canción actual (ver PanelReproduciendo).
+    in property <[string]> letra;
+    in property <int> letra-actual: -1;
+    in property <int> letra-id;
+    in property <string> titulo: "Onda";
 
     // Controles de reproducción.
     callback alternar-reproduccion;
+    callback anterior;
+    callback siguiente;
     callback alternar-aleatorio;
     callback ciclar-repetir;
     callback buscar(float);
@@ -29,12 +46,20 @@ export component VentanaPrincipal inherits Window {
     callback alternar-silencio;
     callback chip-elegido(int);
 
+    // Biblioteca.
+    callback elegir-carpeta;
+    callback album-elegido(int);
+    callback artista-elegido(int);
+    callback cancion-elegida(int);
+    callback me-gusta-elegido;
+    callback alternar-me-gusta;
+
     // Ventana sin marco: la barra superior hace de barra de título.
     callback minimizar;
     callback alternar-maximizar;
     callback cerrar;
 
-    title: "Onda";
+    title: root.titulo;
     no-frame: true;
     resize-border-width: 6px;
     min-width: 800px;
@@ -56,8 +81,30 @@ export component VentanaPrincipal inherits Window {
         root.ancho-panel = clamp(root.width * 0.25, 280px, 420px);
     }
 
+    // Atajos de teclado. El campo de búsqueda, con el foco, se queda con sus teclas; las
+    // que no usa (y todas cuando no tiene el foco) llegan aquí.
+    atajos := FocusScope {
+        key-pressed(evento) => {
+            if (evento.text == " " && !evento.modifiers.control && !evento.modifiers.alt && !evento.modifiers.meta) {
+                root.alternar-reproduccion();
+                return accept;
+            }
+            reject
+        }
+    }
+
+    init => {
+        atajos.focus();
+    }
+
     VerticalLayout {
         BarraSuperior {
+            elegir-carpeta => {
+                root.elegir-carpeta();
+            }
+            inicio => {
+                root.chip-elegido(0);
+            }
             minimizar => {
                 root.minimizar();
             }
@@ -66,6 +113,16 @@ export component VentanaPrincipal inherits Window {
             }
             cerrar => {
                 root.cerrar();
+            }
+        }
+
+        // Barra fina de progreso del escaneo; reserva su alto para que nada salte.
+        Rectangle {
+            height: 2px;
+            if root.escaneando: Rectangle {
+                x: 0;
+                width: parent.width * root.progreso-escaneo;
+                background: Tema.acento;
             }
         }
 
@@ -78,15 +135,35 @@ export component VentanaPrincipal inherits Window {
             Biblioteca {
                 width: 85px;
                 listas: root.listas;
+                me-gusta-elegido => {
+                    root.me-gusta-elegido();
+                }
             }
 
-            Inicio {
+            Centro {
                 horizontal-stretch: 1;
+                vacia: root.biblioteca-vacia;
                 accesos: root.accesos;
                 recientes: root.recientes;
+                albumes: root.albumes;
+                artistas: root.artistas;
+                canciones: root.canciones;
+                cancion-actual: root.cancion-actual;
                 chip-activo: root.chip-activo;
                 chip-elegido(indice) => {
                     root.chip-elegido(indice);
+                }
+                album-elegido(indice) => {
+                    root.album-elegido(indice);
+                }
+                artista-elegido(indice) => {
+                    root.artista-elegido(indice);
+                }
+                cancion-elegida(indice) => {
+                    root.cancion-elegida(indice);
+                }
+                elegir-carpeta => {
+                    root.elegir-carpeta();
                 }
                 color-destacado: root.accesos.length > 0 ? root.accesos[0].color-a : Tema.superficie;
             }
@@ -95,6 +172,12 @@ export component VentanaPrincipal inherits Window {
             if root.mostrar-panel: PanelReproduciendo {
                 width: root.ancho-panel;
                 actual: root.actual;
+                letra: root.letra;
+                letra-actual: root.letra-actual;
+                letra-id: root.letra-id;
+                alternar-me-gusta => {
+                    root.alternar-me-gusta();
+                }
             }
         }
 
@@ -102,6 +185,12 @@ export component VentanaPrincipal inherits Window {
             actual: root.actual;
             alternar-reproduccion => {
                 root.alternar-reproduccion();
+            }
+            anterior => {
+                root.anterior();
+            }
+            siguiente => {
+                root.siguiente();
             }
             alternar-aleatorio => {
                 root.alternar-aleatorio();

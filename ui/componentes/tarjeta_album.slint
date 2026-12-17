@@ -1,14 +1,16 @@
-import { Tema } from "../tema.slint";
+import { Tema, Album } from "../tema.slint";
 import { Portada } from "portada.slint";
 
-// Tarjeta de "Recientes": portada cuadrada, título y subtítulo debajo; play verde en hover.
+// Tarjeta de álbum o artista: portada cuadrada (o redonda), título y subtítulo debajo;
+// play verde en hover. El play verde reproduce; el clic en la tarjeta la abre (hasta la
+// vista de álbum de la tarea 13, también reproduce).
 export component TarjetaAlbum inherits Rectangle {
-    in property <string> titulo;
-    in property <string> subtitulo;
-    in property <color> color-a;
-    in property <color> color-b;
+    in property <Album> album;
+    in property <bool> redonda;
+    callback pulsado;
+    callback reproducir;
 
-    // El alto de la tarjeta lo fija Inicio: ancho de la portada + Tema.alto-textos-tarjeta.
+    // El alto de la tarjeta lo fija quien la usa: ancho de la portada + Tema.alto-textos-tarjeta.
 
     border-radius: Tema.radio-tarjeta;
     background: area.has-hover ? Tema.hover : transparent;
@@ -18,16 +20,18 @@ export component TarjetaAlbum inherits Rectangle {
         y: 8px;
         width: root.width - 16px;
         height: self.width;
-        border-radius: Tema.radio-tarjeta;
-        color-a: root.color-a;
-        color-b: root.color-b;
+        border-radius: root.redonda ? self.width / 2 : Tema.radio-tarjeta;
+        color-a: root.album.color-a;
+        color-b: root.album.color-b;
+        imagen: root.album.portada;
+        tiene-imagen: root.album.tiene-portada;
     }
 
     Text {
         x: 8px;
         y: root.width;
         width: root.width - 16px;
-        text: root.titulo;
+        text: root.album.titulo;
         color: Tema.texto;
         font-size: Tema.texto-cuerpo;
         font-weight: Tema.peso-negrita;
@@ -38,30 +42,42 @@ export component TarjetaAlbum inherits Rectangle {
         x: 8px;
         y: root.width + 20px;
         width: root.width - 16px;
-        text: root.subtitulo;
+        text: root.album.subtitulo;
         color: Tema.texto-secundario;
         font-size: Tema.texto-secundario-tam;
         overflow: elide;
     }
 
-    // Play verde en la esquina de la portada: aparece y sube 8 px con el puntero encima.
-    Rectangle {
-        x: root.width - 16px - self.width;
-        y: root.width - 16px - self.height + (area.has-hover ? 0 : 8px);
-        width: Tema.tamano-play-tarjeta;
-        height: self.width;
-        border-radius: self.width / 2;
-        background: Tema.acento;
-        opacity: area.has-hover ? 1 : 0;
-        animate opacity, y { duration: 150ms; }
+    // El play va dentro del área de la tarjeta para que el hover no se pierda sobre él.
+    area := TouchArea {
+        clicked => {
+            root.pulsado();
+        }
 
-        Image {
-            source: @image-url("../iconos/play-relleno.svg");
-            width: 20px;
-            height: 20px;
-            colorize: #000000;
+        // Play verde en la esquina de la portada: aparece y sube 8 px con el puntero encima.
+        Rectangle {
+            x: root.width - 16px - self.width;
+            y: root.width - 16px - self.height + (area.has-hover ? 0 : 8px);
+            width: Tema.tamano-play-tarjeta;
+            height: self.width;
+            border-radius: self.width / 2;
+            background: play.has-hover ? Tema.acento.brighter(0.1) : Tema.acento;
+            opacity: area.has-hover ? 1 : 0;
+            animate opacity, y { duration: 150ms; }
+
+            Image {
+                source: @image-url("../iconos/play-relleno.svg");
+                width: 20px;
+                height: 20px;
+                colorize: #000000;
+            }
+
+            play := TouchArea {
+                enabled: area.has-hover;
+                clicked => {
+                    root.reproducir();
+                }
+            }
         }
     }
-
-    area := TouchArea { }
 }

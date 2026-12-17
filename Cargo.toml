@@ -19,6 +19,8 @@ lrc = "0.2.0"
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png"] }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
+# Carpetas del sistema: configuración, caché y música.
+dirs = "7.0.0"
 
 # Reproducción: salida con cpal y decodificación con symphonia (mp3, flac, ogg/vorbis,
 # m4a/aac y wav). Sin `recording` ni `dither`, que el reproductor no usa.
@@ -39,6 +41,9 @@ slint = { version = "1.19.1", default-features = false, features = [
     "backend-winit",
     "renderer-software",
 ] }
+# Diálogo nativo para elegir la carpeta de música. Sin `wayland` (gtk/ashpd): el portal
+# XDG basta en Linux y rfd usa su propio cliente D-Bus en Rust puro.
+rfd = { version = "0.18.0", default-features = false, features = ["xdg-portal"] }
 
 # Android: solo el backend android-activity (trae su propio renderizador).
 # `std` y `compat-1-2` no son backends: Slint no compila sin `compat-1-2`.

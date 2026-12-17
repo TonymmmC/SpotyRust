@@ -4,6 +4,17 @@ Reproductor de música ligero escrito en Rust con [Slint](https://slint.dev), pa
 (Windows y Linux) y Android, con bajo consumo de RAM. Diseño en [docs/DISENO.md](docs/DISENO.md)
 y plan de trabajo en [docs/TAREAS.md](docs/TAREAS.md).
 
+## Uso
+
+Al iniciar, Onda muestra la biblioteca guardada y vuelve a escanear la carpeta de música en
+segundo plano. La carpeta es la del sistema (Música) hasta que se elige otra en el menú `⋯`
+de la barra superior ("Elegir carpeta"). Espacio reproduce o pausa.
+
+Preferencias (`config.json`), historial y "Me gusta" se guardan en la carpeta de configuración
+del sistema, en `onda/` (`~/.config/onda` en Linux, `%APPDATA%\onda` en Windows); la caché de
+la biblioteca y las miniaturas de portada, en la carpeta de caché (`~/.cache/onda`,
+`%LOCALAPPDATA%\onda`). Los archivos de música nunca se modifican.
+
 ## Compilar
 
 Requiere Rust estable (edición 2024).

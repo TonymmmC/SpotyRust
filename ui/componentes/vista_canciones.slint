@@ -1,0 +1,115 @@
+import { ListView } from "std-widgets.slint";
+import { Tema, Cancion } from "../tema.slint";
+
+// Una celda de texto de la tabla de canciones.
+component Celda inherits Text {
+    vertical-alignment: center;
+    overflow: elide;
+    font-size: Tema.texto-cuerpo;
+    color: Tema.texto-secundario;
+}
+
+// Columnas: #, título, artista, álbum y duración.
+component Columnas inherits HorizontalLayout {
+    padding-left: 16px;
+    padding-right: 16px;
+    spacing: 16px;
+}
+
+// Vista Canciones: lista virtualizada (solo se crean las filas visibles).
+// Doble clic en una canción la reproduce, con la lista entera como cola.
+export component VistaCanciones inherits Rectangle {
+    in property <[Cancion]> canciones;
+    // Posición en la lista de la canción que suena, o -1.
+    in property <int> actual: -1;
+    callback elegida(int);
+
+    // Anchos fijos compartidos por la cabecera y las filas (el ancho de la lista descuenta
+    // la barra de desplazamiento, así las columnas quedan alineadas).
+    property <length> ancho-numero: 32px;
+    property <length> ancho-duracion: 64px;
+    property <length> resto: max(0px, lista.visible-width - 2 * 16px - 4 * 16px - self.ancho-numero - self.ancho-duracion);
+    property <length> ancho-titulo: self.resto * 0.4;
+    property <length> ancho-artista: self.resto * 0.3;
+    property <length> ancho-album: self.resto * 0.3;
+
+    VerticalLayout {
+        padding-left: 8px;
+        padding-right: 8px;
+
+        Columnas {
+            height: 36px;
+            alignment: start;
+            Celda {
+                width: root.ancho-numero;
+                text: "#";
+                horizontal-alignment: right;
+            }
+            Celda {
+                width: root.ancho-titulo;
+                text: "Título";
+            }
+            Celda {
+                width: root.ancho-artista;
+                text: "Artista";
+            }
+            Celda {
+                width: root.ancho-album;
+                text: "Álbum";
+            }
+            Celda {
+                width: root.ancho-duracion;
+                text: "Duración";
+                horizontal-alignment: right;
+            }
+        }
+
+        Rectangle {
+            height: 1px;
+            background: Tema.hover;
+        }
+
+        lista := ListView {
+            vertical-stretch: 1;
+            for cancion[i] in root.canciones: Rectangle {
+                height: 44px;
+                border-radius: Tema.radio-fila;
+                background: area.has-hover ? Tema.hover-blanco : transparent;
+
+                area := TouchArea {
+                    double-clicked => {
+                        root.elegida(i);
+                    }
+                }
+
+                Columnas {
+                    alignment: start;
+                    Celda {
+                        width: root.ancho-numero;
+                        text: cancion.numero;
+                        horizontal-alignment: right;
+                        color: i == root.actual ? Tema.acento : Tema.texto-secundario;
+                    }
+                    Celda {
+                        width: root.ancho-titulo;
+                        text: cancion.titulo;
+                        color: i == root.actual ? Tema.acento : Tema.texto;
+                    }
+                    Celda {
+                        width: root.ancho-artista;
+                        text: cancion.artista;
+                    }
+                    Celda {
+                        width: root.ancho-album;
+                        text: cancion.album;
+                    }
+                    Celda {
+                        width: root.ancho-duracion;
+                        text: cancion.duracion;
+                        horizontal-alignment: right;
+                    }
+                }
+            }
+        }
+    }
+}

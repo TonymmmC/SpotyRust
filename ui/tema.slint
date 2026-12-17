@@ -37,20 +37,38 @@ export global Tema {
     out property <int> peso-negrita: 700;
 }
 
-// Datos que llegan desde Rust (src/muestra.rs y src/estado.rs).
+// Datos que llegan desde Rust (src/app.rs y src/estado.rs).
 
 export enum ModoRepetir { apagado, lista, cancion }
+
+// Álbum del inicio. `album` es su índice en la biblioteca.
 export struct AccesoRapido {
     titulo: string,
     color-a: color,
     color-b: color,
+    portada: image,
+    tiene-portada: bool,
+    album: int,
 }
 
+// Tarjeta de álbum o de artista. `indice` es su posición en la biblioteca.
 export struct Album {
     titulo: string,
     subtitulo: string,
     color-a: color,
     color-b: color,
+    portada: image,
+    tiene-portada: bool,
+    indice: int,
+}
+
+// Fila de la vista Canciones.
+export struct Cancion {
+    numero: string,
+    titulo: string,
+    artista: string,
+    album: string,
+    duracion: string,
 }
 
 export struct Lista {
@@ -60,13 +78,15 @@ export struct Lista {
 }
 
 export struct Reproduciendo {
+    hay-pista: bool,
     lista: string,
     cancion: string,
     artista: string,
     color-a: color,
     color-b: color,
+    portada: image,
+    tiene-portada: bool,
     me-gusta: bool,
-    letra: string,
     posicion: string,
     restante: string,
     progreso: float,
