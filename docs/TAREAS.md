@@ -62,7 +62,7 @@ Diseño en [DISENO.md](DISENO.md).
 
 **Terminado cuando:** todos los controles responden y la ventana se mueve y redimensiona.
 
-### [ ] 04 — Biblioteca local (paralela, sin UI)
+### [x] 04 — Biblioteca local (paralela, sin UI)
 
 - Módulo `src/biblioteca/`. Dependencias: `lofty`, `image` (solo jpeg y png), `serde`, `serde_json`.
 - `escanear(raiz: &Path, cache: &Path) -> Biblioteca` recursivo. Extensiones: mp3, flac, ogg,
