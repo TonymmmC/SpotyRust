@@ -5,7 +5,12 @@ Diseño en [DISENO.md](DISENO.md).
 
 ## Reglas
 
-- Una tarea = una rama `tarea/NN-nombre` = un pull request. Tomar la primera tarea pendiente.
+- Una tarea = una rama `tarea/NN-nombre` = un pull request.
+- Tareas en paralelo: cada una toca solo los archivos que nombra. Las tareas 04, 05, 07 y 08 no
+  tocan `ui/`. Antes de pedir revisión, rebase sobre `main` y resolver conflictos
+  (típicos: `Cargo.toml`, `Cargo.lock`, este archivo).
+- Lógica pura separada del I/O y con tests unitarios (`cargo test` en CI). Sin tests que
+  necesiten dispositivo de audio o pantalla.
 - El PR cita la tarea, lista lo hecho y adjunta captura si cambia la UI.
 - CI en verde: `cargo fmt --check`, `cargo clippy -- -D warnings`, `cargo build --release`.
 - Versiones de crates: la última estable de crates.io. Verificar nombres de features en la
@@ -57,10 +62,64 @@ Diseño en [DISENO.md](DISENO.md).
 
 **Terminado cuando:** todos los controles responden y la ventana se mueve y redimensiona.
 
+### [ ] 04 — Biblioteca local (paralela, sin UI)
+
+- Módulo `src/biblioteca/`. Dependencias: `lofty`, `image` (solo jpeg y png), `serde`, `serde_json`.
+- `escanear(raiz: &Path, cache: &Path) -> Biblioteca` recursivo. Extensiones: mp3, flac, ogg,
+  opus, m4a, wav. Ignorar archivos ocultos y errores por archivo (registrarlos, no abortar).
+- `Pista`: ruta, título, artista, álbum, artista del álbum, número de pista, disco, año, género,
+  duración. Sin etiqueta: título = nombre del archivo; artista "Artista desconocido";
+  álbum "Álbum desconocido".
+- `Biblioteca`: pistas + índices de álbumes (ordenados por artista y año) y artistas.
+- Portadas embebidas: guardar en `cache/portadas/` en 64 px y 300 px (una por álbum, por hash).
+  Nunca mantener imágenes completas en memoria.
+- Caché `cache/biblioteca.json`: reescanear solo archivos con tamaño o fecha distintos.
+- Escaneo en hilo propio; progreso (`procesados`, `total`) por canal.
+- Rutas de raíz y caché recibidas como parámetro (Android usa otras rutas).
+
+**Terminado cuando:** tests de valores por defecto, agrupación por álbum y caché incremental en verde.
+
+### [ ] 05 — Motor de reproducción (paralela, sin UI)
+
+- Módulo `src/reproductor/`. Dependencia: `rodio` con decodificación symphonia
+  (verificar features en la versión actual).
+- `Cola` (lógica pura, testeable): pistas, índice, siguiente, anterior, aleatorio, repetir
+  (`Apagado`, `Lista`, `Cancion`). Aleatorio mantiene la pista actual y mezcla el resto;
+  al desactivarlo vuelve al orden original. Anterior reinicia la pista si van más de 3 s.
+- `Reproductor`: hilo propio que recibe comandos por canal (`Cargar(cola, índice)`, `Reproducir`,
+  `Pausar`, `Alternar`, `Siguiente`, `Anterior`, `Buscar(Duration)`, `Volumen(f32)`,
+  `Aleatorio(bool)`, `Repetir(modo)`) y emite eventos (`PistaCambiada`, `Posicion`, `Fin`,
+  `Error`). `Posicion` como máximo 4 veces por segundo.
+- Archivo que falla al decodificar: emitir `Error` y pasar a la siguiente.
+- Sin dispositivo de audio: `Reproductor::nuevo()` devuelve error, sin pánico.
+
+**Terminado cuando:** tests de `Cola` (incluido aleatorio y repetir) en verde.
+
+### [ ] 06 — Búsqueda en la biblioteca
+
+Depende de 04. Se detalla al terminar la 04.
+
+### [ ] 07 — Letras (paralela, sin UI)
+
+- Módulo `src/letras.rs`. Dependencias: crate `lrc`; `lofty` para letra embebida.
+- `cargar(ruta_audio) -> Option<Letra>`: primero `.lrc` con el mismo nombre; si no, letra
+  embebida (USLT). Letra sin marcas de tiempo = texto plano sin sincronizar.
+- `Letra::linea_en(posicion: Duration) -> Option<usize>` con búsqueda binaria.
+
+**Terminado cuando:** tests de `.lrc` sincronizado, texto plano y `linea_en` en verde.
+
+### [ ] 08 — APK de Android en CI (paralela, sin UI)
+
+- Empaquetar la app actual como APK con `cargo-apk` o `xbuild`; base de referencia:
+  [heng30/slint-template](https://github.com/heng30/slint-template) (MIT).
+- Metadatos en `Cargo.toml`: nombre "Onda", paquete `dev.onda.app`, SDK mínimo 26,
+  permiso `READ_MEDIA_AUDIO` (y `READ_EXTERNAL_STORAGE` con `maxSdkVersion` 32).
+- Job de CI que compila el APK arm64 de depuración y lo sube como artifact.
+- Solo empaquetado: el layout móvil va en la tarea 09.
+
+**Terminado cuando:** el artifact APK aparece en el run de CI.
+
 ## Siguientes (se detallan al llegar)
 
-- 04 — Biblioteca local: escanear carpeta, leer etiquetas y portadas con `lofty` (MIT OR Apache-2.0), caché en disco.
-- 05 — Reproducción: rodio + symphonia, cola, anterior/siguiente, aleatorio, repetir, volumen.
-- 06 — Búsqueda en la biblioteca.
-- 07 — Letras desde archivos `.lrc` junto al audio, con el crate `lrc` (MIT).
-- 08 — Android: layout móvil, APK firmado en CI, permisos de lectura de audio. Base de build: [heng30/slint-template](https://github.com/heng30/slint-template) (MIT, cargo-apk).
+- 09 — Layout móvil según DISENO.md (pestañas Inicio, Buscar, Biblioteca y minirreproductor).
+- 10 — Conectar biblioteca, reproductor y letras a la UI (después de 03, 04, 05 y 07).
