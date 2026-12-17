@@ -129,6 +129,25 @@ Después de la 10.
 
 **Terminado cuando:** el artifact APK aparece en el run de CI.
 
+### [ ] 05b — Opus y nombres de archivo (paralela a la 10, sin UI, prioridad alta)
+
+La biblioteca de prueba es 90 % `.opus` y rodio 0.23 no decodifica Opus.
+
+- Decodificador: `opus-pure` (Rust puro, BSD-3-Clause) sobre el demuxer Ogg de symphonia 0.5.5
+  (la misma versión que usa rodio). `rodio::Source` propio en `src/reproductor/opus.rs`:
+  48 kHz, descartar el pre-skip (`delay` de la pista), muestras entrelazadas f32.
+- Búsqueda: `FormatReader::seek` de symphonia, reiniciar el decodificador y descartar ~80 ms de preroll.
+- Despacho por extensión (sin distinguir mayúsculas): `.opus` al Source propio; el resto al Decoder de rodio.
+- Verificar en docs.rs la firma real de `opus-pure` y del trait `Source` de rodio 0.23.
+- Plan B si `opus-pure` falla: `symphonia-adapter-libopus` 0.2.9 con el mismo Source
+  (requiere cmake y `ANDROID_NDK_HOME` en CI).
+- Biblioteca: si un archivo no tiene etiquetas de artista o título, separar el nombre
+  "Artista - Título" (primer " - "); sin separador, todo es título.
+- Tests: archivo Opus corto generado o incluido en `tests/datos/` (licencia libre, < 100 KB):
+  duración correcta, pre-skip aplicado, búsqueda a la mitad; separación de nombres de archivo.
+
+**Terminado cuando:** tests en verde en los 3 jobs; el PR indica tiempo de decodificación de 1 minuto de Opus.
+
 ### [ ] 10 — Conectar biblioteca, reproductor y letras a la UI
 
 Primera versión usable en escritorio. Reemplaza `src/muestra.rs` por datos reales.
@@ -276,7 +295,7 @@ tests de fusión en verde.
 
 ## Orden
 
-10 → 13 → 12 → 14 → 06 → 09 → 11 → 15 → 16 → 17.
+05b (en paralelo) · 10 → 13 → 12 → 14 → 06 → 09 → 11 → 15 → 16 → 17.
 
 ## Siguientes (se detallan al llegar)
 
