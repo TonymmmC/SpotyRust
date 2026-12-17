@@ -1,6 +1,7 @@
 import { Tema, Lista } from "../tema.slint";
 import { BotonIcono } from "boton_icono.slint";
 import { Portada } from "portada.slint";
+import { ZonaTooltip } from "zona_tooltip.slint";
 
 // Barra lateral colapsada: Biblioteca, Crear lista, "Me gusta" y miniaturas de listas.
 export component Biblioteca inherits Rectangle {
@@ -46,8 +47,8 @@ export component Biblioteca inherits Rectangle {
             HorizontalLayout {
                 alignment: center;
                 Rectangle {
-                    width: 48px;
-                    height: 48px;
+                    width: Tema.tamano-miniatura;
+                    height: Tema.tamano-miniatura;
                     border-radius: Tema.radio-fila;
                     background: @linear-gradient(135deg, #450AF5 0%, #2D6FE0 100%);
                     Image {
@@ -56,14 +57,17 @@ export component Biblioteca inherits Rectangle {
                         height: 20px;
                         colorize: Tema.texto;
                     }
+                    ZonaTooltip {
+                        tooltip: "Me gusta";
+                    }
                 }
             }
 
             for lista in root.listas: HorizontalLayout {
                 alignment: center;
                 Portada {
-                    width: 48px;
-                    height: 48px;
+                    width: Tema.tamano-miniatura;
+                    height: Tema.tamano-miniatura;
                     border-radius: Tema.radio-fila;
                     color-a: lista.color-a;
                     color-b: lista.color-b;

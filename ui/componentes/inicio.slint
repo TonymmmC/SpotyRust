@@ -15,19 +15,19 @@ export component Inicio inherits Rectangle {
     property <length> margen: 16px;
     property <length> ancho: root.width - 2 * root.margen;
 
-    // Accesos rápidos: 2 columnas, filas de 48 px con 8 px de separación.
+    // Accesos rápidos: 2 columnas, filas del alto de una miniatura con 8 px de separación.
     property <length> gap-acceso: 8px;
     property <length> ancho-acceso: (root.ancho - root.gap-acceso) / 2;
     property <int> filas-acceso: ceil(root.accesos.length / 2);
     property <length> y-accesos: root.margen + 32px + 16px;
-    property <length> alto-accesos: root.filas-acceso * 48px + max(0, root.filas-acceso - 1) * root.gap-acceso;
+    property <length> alto-accesos: root.filas-acceso * Tema.tamano-miniatura + max(0, root.filas-acceso - 1) * root.gap-acceso;
 
     // "Recientes": encabezado y grilla auto-fill.
     property <length> y-recientes: root.y-accesos + root.alto-accesos + 32px;
     property <length> gap-tarjeta: 24px;
     property <int> columnas: max(1, floor((root.ancho + root.gap-tarjeta) / (200px + root.gap-tarjeta)));
     property <length> ancho-tarjeta: (root.ancho - (root.columnas - 1) * root.gap-tarjeta) / root.columnas;
-    property <length> alto-tarjeta: root.ancho-tarjeta + 52px;
+    property <length> alto-tarjeta: root.ancho-tarjeta + Tema.alto-textos-tarjeta;
     property <length> y-tarjetas: root.y-recientes + 40px;
     property <int> filas-tarjetas: ceil(root.recientes.length / root.columnas);
     property <length> alto-total: root.y-tarjetas + root.filas-tarjetas * (root.alto-tarjeta + root.gap-tarjeta) + root.margen;
@@ -70,7 +70,7 @@ export component Inicio inherits Rectangle {
 
         for acceso[i] in root.accesos: TarjetaAcceso {
             x: root.margen + mod(i, 2) * (root.ancho-acceso + root.gap-acceso);
-            y: root.y-accesos + floor(i / 2) * (48px + root.gap-acceso);
+            y: root.y-accesos + floor(i / 2) * (Tema.tamano-miniatura + root.gap-acceso);
             width: root.ancho-acceso;
             titulo: acceso.titulo;
             color-a: acceso.color-a;

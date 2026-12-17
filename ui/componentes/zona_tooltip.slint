@@ -1,0 +1,43 @@
+import { Tooltip } from "../tema.slint";
+
+// Zona sensible al puntero que publica su texto en el tooltip global.
+// Lo oculta al salir, al vaciar su texto o al desaparecer (por el latido, ver Tooltip.vivo).
+export component ZonaTooltip inherits TouchArea {
+    in property <string> tooltip;
+
+    function publicar() {
+        Tooltip.texto = root.tooltip;
+        Tooltip.x = root.absolute-position.x + root.width / 2;
+        Tooltip.y-arriba = root.absolute-position.y;
+        Tooltip.y-abajo = root.absolute-position.y + root.height;
+        Tooltip.vivo = true;
+        Tooltip.visible = true;
+    }
+
+    changed has-hover => {
+        if (self.has-hover && root.tooltip != "") {
+            root.publicar();
+        } else if (!self.has-hover && Tooltip.texto == root.tooltip) {
+            Tooltip.visible = false;
+        }
+    }
+
+    // Si el texto cambia con el puntero encima (p. ej. Reproducir → Pausar), se actualiza o se oculta.
+    changed tooltip => {
+        if (self.has-hover) {
+            if (root.tooltip != "") {
+                root.publicar();
+            } else {
+                Tooltip.visible = false;
+            }
+        }
+    }
+
+    Timer {
+        interval: 100ms;
+        running: root.has-hover && root.tooltip != "";
+        triggered => {
+            Tooltip.vivo = true;
+        }
+    }
+}

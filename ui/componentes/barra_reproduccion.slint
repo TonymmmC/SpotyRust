@@ -1,5 +1,6 @@
 import { Tema, Reproduciendo } from "../tema.slint";
 import { BotonIcono } from "boton_icono.slint";
+import { BotonPlay } from "boton_play.slint";
 import { Portada } from "portada.slint";
 
 // Barra fina de progreso o volumen (4 px), con el punto visible al pasar el puntero.
@@ -72,7 +73,7 @@ export component BarraReproduccion inherits Rectangle {
                 Text {
                     text: root.actual.artista;
                     color: Tema.texto-secundario;
-                    font-size: 12px;
+                    font-size: Tema.texto-pequeno;
                     overflow: elide;
                 }
             }
@@ -98,21 +99,8 @@ export component BarraReproduccion inherits Rectangle {
                     tooltip: "Anterior";
                     tamano-icono: 16px;
                 }
-                Rectangle {
-                    width: 32px;
-                    height: 32px;
-                    border-radius: 16px;
-                    background: Tema.texto;
-                    Image {
-                        source: root.actual.reproduciendo ? @image-url("../iconos/pause-relleno.svg") : @image-url("../iconos/play-relleno.svg");
-                        width: 16px;
-                        height: 16px;
-                        colorize: #000000;
-                    }
-                    BotonIcono {
-                        opacity: 0;
-                        tooltip: root.actual.reproduciendo ? "Pausar" : "Reproducir";
-                    }
+                BotonPlay {
+                    reproduciendo: root.actual.reproduciendo;
                 }
                 BotonIcono {
                     icono: @image-url("../iconos/skip-forward.svg");
@@ -133,7 +121,7 @@ export component BarraReproduccion inherits Rectangle {
                     width: 40px;
                     text: root.actual.posicion;
                     color: Tema.texto-secundario;
-                    font-size: 12px;
+                    font-size: Tema.texto-pequeno;
                     horizontal-alignment: right;
                     vertical-alignment: center;
                 }
@@ -145,7 +133,7 @@ export component BarraReproduccion inherits Rectangle {
                     width: 40px;
                     text: root.actual.restante;
                     color: Tema.texto-secundario;
-                    font-size: 12px;
+                    font-size: Tema.texto-pequeno;
                     vertical-alignment: center;
                 }
             }

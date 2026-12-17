@@ -7,7 +7,7 @@ export component TarjetaAcceso inherits Rectangle {
     in property <color> color-a;
     in property <color> color-b;
 
-    height: 48px;
+    height: Tema.tamano-miniatura;
     border-radius: Tema.radio-fila;
     background: area.has-hover ? Tema.hover-blanco-fuerte : Tema.hover-blanco;
     clip: true;
@@ -17,7 +17,7 @@ export component TarjetaAcceso inherits Rectangle {
         padding-right: 8px;
 
         Portada {
-            width: 48px;
+            width: Tema.tamano-miniatura;
             color-a: root.color-a;
             color-b: root.color-b;
         }
@@ -34,14 +34,14 @@ export component TarjetaAcceso inherits Rectangle {
         }
 
         Rectangle {
-            width: 32px;
+            width: Tema.tamano-play;
             opacity: area.has-hover ? 1 : 0;
             animate opacity { duration: 120ms; }
 
             Rectangle {
-                width: 32px;
-                height: 32px;
-                border-radius: 16px;
+                width: Tema.tamano-play;
+                height: Tema.tamano-play;
+                border-radius: self.width / 2;
                 background: Tema.acento;
 
                 Image {

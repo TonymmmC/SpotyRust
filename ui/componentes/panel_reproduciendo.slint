@@ -28,7 +28,7 @@ export component PanelReproduciendo inherits Rectangle {
             Text {
                 text: root.actual.lista;
                 color: Tema.texto;
-                font-size: 16px;
+                font-size: Tema.texto-subtitulo;
                 font-weight: Tema.peso-negrita;
                 overflow: elide;
             }
@@ -77,13 +77,13 @@ export component PanelReproduciendo inherits Rectangle {
                     Text {
                         text: "Letra";
                         color: Tema.texto;
-                        font-size: 16px;
+                        font-size: Tema.texto-subtitulo;
                         font-weight: Tema.peso-negrita;
                     }
                     Text {
                         text: root.actual.letra;
                         color: Tema.texto;
-                        font-size: 18px;
+                        font-size: Tema.texto-letra;
                         font-weight: Tema.peso-negrita;
                         wrap: word-wrap;
                     }

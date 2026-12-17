@@ -19,12 +19,19 @@ export global Tema {
     out property <length> radio-tarjeta: 8px;
     out property <length> radio-fila: 6px;
     out property <length> radio-chip: 999px;
+    out property <length> radio-busqueda: 30px;
     out property <length> separacion: 8px;
+    out property <length> tamano-miniatura: 48px; // portadas pequeñas y filas de acceso rápido
+    out property <length> tamano-play: 32px; // botones circulares de reproducir
+    out property <length> alto-textos-tarjeta: 60px; // textos bajo la portada de TarjetaAlbum
 
     out property <string> fuente: "Inter";
     out property <length> texto-titulo: 24px;
     out property <length> texto-cuerpo: 14px;
     out property <length> texto-secundario-tam: 13px;
+    out property <length> texto-pequeno: 12px;
+    out property <length> texto-subtitulo: 16px;
+    out property <length> texto-letra: 18px;
     out property <int> peso-normal: 400;
     out property <int> peso-negrita: 700;
 }
@@ -74,4 +81,7 @@ export global Tooltip {
     in-out property <length> x;
     in-out property <length> y-arriba;
     in-out property <length> y-abajo;
+    // Latido: el elemento con el puntero encima lo pone en true cada 100 ms.
+    // Si deja de latir (el elemento desapareció), la ventana oculta el tooltip.
+    in-out property <bool> vivo;
 }

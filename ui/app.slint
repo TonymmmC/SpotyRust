@@ -71,6 +71,18 @@ export component VentanaPrincipal inherits Window {
         }
     }
 
+    // Si ningún elemento con el puntero encima sigue latiendo (porque desapareció), se oculta.
+    Timer {
+        interval: 250ms;
+        running: Tooltip.visible;
+        triggered => {
+            if (!Tooltip.vivo) {
+                Tooltip.visible = false;
+            }
+            Tooltip.vivo = false;
+        }
+    }
+
     // Tooltip encima de todo; debajo del botón, o encima si no cabe.
     if Tooltip.visible: Rectangle {
         property <length> y-debajo: Tooltip.y-abajo + 6px;
