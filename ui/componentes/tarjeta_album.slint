@@ -8,9 +8,7 @@ export component TarjetaAlbum inherits Rectangle {
     in property <color> color-a;
     in property <color> color-b;
 
-    // Alto bajo la portada para título y subtítulo. La tarjeta mide el ancho de la portada
-    // más esto; Inicio usa el mismo token (Tema.alto-textos-tarjeta) para repartir la grilla.
-    out property <length> alto-textos: Tema.alto-textos-tarjeta;
+    // El alto de la tarjeta lo fija Inicio: ancho de la portada + Tema.alto-textos-tarjeta.
 
     border-radius: Tema.radio-tarjeta;
     background: area.has-hover ? Tema.hover : transparent;

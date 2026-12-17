@@ -35,8 +35,8 @@ export component BarraSuperior inherits Rectangle {
         padding-bottom: 4px;
 
         Rectangle {
-            width: 48px;
-            border-radius: 24px;
+            width: Tema.tamano-miniatura;
+            border-radius: self.width / 2;
             background: Tema.superficie-elevada;
             BotonIcono {
                 icono: @image-url("../iconos/house.svg");
