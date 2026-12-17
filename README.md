@@ -19,11 +19,13 @@ Ubuntu); ejecutar en X11 requiere además `libxkbcommon-x11-0`.
 
 ### Android
 
-Con el NDK instalado y [cargo-ndk](https://github.com/bbqsrc/cargo-ndk):
+Con el SDK (plataforma android-35 y build-tools), el NDK y
+[cargo-apk](https://github.com/rust-mobile/cargo-apk):
 
 ```sh
 rustup target add aarch64-linux-android
-cargo ndk -t arm64-v8a check
+cargo install cargo-apk
+cargo apk build --lib  # APK de depuración en target/debug/apk/onda.apk
 ```
 
-Por ahora solo se comprueba que compila; el empaquetado del APK llega en la tarea 08.
+CI compila el APK arm64 de depuración y lo sube como artifact (`onda-debug-arm64-apk`).
