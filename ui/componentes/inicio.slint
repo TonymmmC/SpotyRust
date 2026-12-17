@@ -1,0 +1,109 @@
+import { Tema, AccesoRapido, Album } from "../tema.slint";
+import { Chip } from "chip.slint";
+import { TarjetaAcceso } from "tarjeta_acceso.slint";
+import { TarjetaAlbum } from "tarjeta_album.slint";
+
+// Columna central: chips, grilla de accesos rápidos y "Recientes".
+// Las posiciones se calculan a mano a partir del ancho para que la grilla de tarjetas
+// se reparta como un auto-fill (mín. 200 px, gap 24 px) sin bucles de layout.
+export component Inicio inherits Rectangle {
+    in property <[AccesoRapido]> accesos;
+    in property <[Album]> recientes;
+    in property <color> color-destacado;
+    in-out property <int> chip-activo: 0;
+
+    property <length> margen: 16px;
+    property <length> ancho: root.width - 2 * root.margen;
+
+    // Accesos rápidos: 2 columnas, filas del alto de una miniatura con 8 px de separación.
+    property <length> gap-acceso: 8px;
+    property <length> ancho-acceso: (root.ancho - root.gap-acceso) / 2;
+    property <int> filas-acceso: ceil(root.accesos.length / 2);
+    property <length> y-accesos: root.margen + 32px + 16px;
+    property <length> alto-accesos: root.filas-acceso * Tema.tamano-miniatura + max(0, root.filas-acceso - 1) * root.gap-acceso;
+
+    // "Recientes": encabezado y grilla auto-fill.
+    property <length> y-recientes: root.y-accesos + root.alto-accesos + 32px;
+    property <length> gap-tarjeta: 24px;
+    property <int> columnas: max(1, floor((root.ancho + root.gap-tarjeta) / (200px + root.gap-tarjeta)));
+    property <length> ancho-tarjeta: (root.ancho - (root.columnas - 1) * root.gap-tarjeta) / root.columnas;
+    property <length> alto-tarjeta: root.ancho-tarjeta + Tema.alto-textos-tarjeta;
+    property <length> y-tarjetas: root.y-recientes + 40px;
+    property <int> filas-tarjetas: ceil(root.recientes.length / root.columnas);
+    property <length> alto-total: root.y-tarjetas + root.filas-tarjetas * (root.alto-tarjeta + root.gap-tarjeta) + root.margen;
+
+    background: Tema.superficie;
+    border-radius: Tema.radio-panel;
+    clip: true;
+
+    // Posición explícita: el contenido desplazable no debe dimensionar el panel.
+    Flickable {
+        x: 0;
+        y: 0;
+        width: parent.width;
+        height: parent.height;
+        content-height: max(root.alto-total, self.height);
+
+        // Degradado sutil arriba, del color de la portada principal a la superficie.
+        Rectangle {
+            x: 0;
+            y: 0;
+            width: root.width;
+            height: 300px;
+            background: @linear-gradient(180deg, root.color-destacado.with-alpha(0.45) 0%, Tema.superficie 100%);
+        }
+
+        HorizontalLayout {
+            x: root.margen;
+            y: root.margen;
+            height: 32px;
+            spacing: 8px;
+            alignment: start;
+            for nombre[i] in ["Todo", "Canciones", "Álbumes", "Artistas"]: Chip {
+                texto: nombre;
+                activo: i == root.chip-activo;
+                pulsado => {
+                    root.chip-activo = i;
+                }
+            }
+        }
+
+        for acceso[i] in root.accesos: TarjetaAcceso {
+            x: root.margen + mod(i, 2) * (root.ancho-acceso + root.gap-acceso);
+            y: root.y-accesos + floor(i / 2) * (Tema.tamano-miniatura + root.gap-acceso);
+            width: root.ancho-acceso;
+            titulo: acceso.titulo;
+            color-a: acceso.color-a;
+            color-b: acceso.color-b;
+        }
+
+        Text {
+            x: root.margen;
+            y: root.y-recientes;
+            text: "Recientes";
+            color: Tema.texto;
+            font-size: Tema.texto-titulo;
+            font-weight: Tema.peso-negrita;
+        }
+
+        mostrar-todo := Text {
+            x: root.width - root.margen - self.width;
+            y: root.y-recientes + 8px;
+            text: "Mostrar todo";
+            color: Tema.texto-secundario;
+            font-size: Tema.texto-secundario-tam;
+            font-weight: Tema.peso-negrita;
+        }
+
+        for album[i] in root.recientes: TarjetaAlbum {
+            x: root.margen + mod(i, root.columnas) * (root.ancho-tarjeta + root.gap-tarjeta) - 8px;
+            y: root.y-tarjetas + floor(i / root.columnas) * (root.alto-tarjeta + root.gap-tarjeta);
+            width: root.ancho-tarjeta + 16px;
+            height: root.alto-tarjeta;
+            titulo: album.titulo;
+            subtitulo: album.subtitulo;
+            color-a: album.color-a;
+            color-b: album.color-b;
+        }
+    }
+}

@@ -1,0 +1,8 @@
+// Portada generada: degradado diagonal entre dos colores, sin imágenes de terceros.
+
+export component Portada inherits Rectangle {
+    in property <color> color-a;
+    in property <color> color-b;
+    background: @linear-gradient(135deg, root.color-a 0%, root.color-b 100%);
+    clip: true;
+}

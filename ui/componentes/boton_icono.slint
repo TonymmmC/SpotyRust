@@ -1,0 +1,36 @@
+import { Tema } from "../tema.slint";
+import { ZonaTooltip } from "zona_tooltip.slint";
+
+// Botón de ícono Lucide con tooltip. `activo` lo pinta en acento con un punto debajo.
+export component BotonIcono inherits Rectangle {
+    in property <image> icono;
+    in property <string> tooltip;
+    in property <bool> activo;
+    in property <length> tamano-icono: 20px;
+    callback pulsado;
+
+    width: 32px;
+    height: 32px;
+
+    Image {
+        source: root.icono;
+        width: root.tamano-icono;
+        height: root.tamano-icono;
+        colorize: root.activo ? Tema.acento : (area.has-hover ? Tema.texto : Tema.texto-secundario);
+    }
+
+    if root.activo: Rectangle {
+        y: parent.height - 4px;
+        width: 4px;
+        height: 4px;
+        border-radius: 2px;
+        background: Tema.acento;
+    }
+
+    area := ZonaTooltip {
+        tooltip: root.tooltip;
+        clicked => {
+            root.pulsado();
+        }
+    }
+}

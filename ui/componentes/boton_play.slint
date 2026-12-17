@@ -1,0 +1,38 @@
+import { Tema } from "../tema.slint";
+import { ZonaTooltip } from "zona_tooltip.slint";
+
+// Botón circular blanco de reproducir/pausar. Crece al 110 % con el puntero encima.
+// La escala se anima con el tamaño del círculo (no con transform-scale) porque el
+// renderizador por software no aplica transformaciones. El hueco del botón no cambia,
+// así que el layout de la barra no se mueve.
+export component BotonPlay inherits Rectangle {
+    in property <bool> reproduciendo;
+    callback pulsado;
+
+    property <float> escala: area.has-hover ? 1.1 : 1.0;
+    animate escala { duration: 100ms; }
+
+    width: Tema.tamano-play;
+    height: Tema.tamano-play;
+
+    circulo := Rectangle {
+        width: root.width * root.escala;
+        height: self.width;
+        border-radius: self.width / 2;
+        background: Tema.texto;
+
+        Image {
+            source: root.reproduciendo ? @image-url("../iconos/pause-relleno.svg") : @image-url("../iconos/play-relleno.svg");
+            width: circulo.width / 2;
+            height: circulo.height / 2;
+            colorize: #000000;
+        }
+    }
+
+    area := ZonaTooltip {
+        tooltip: root.reproduciendo ? "Pausar" : "Reproducir";
+        clicked => {
+            root.pulsado();
+        }
+    }
+}

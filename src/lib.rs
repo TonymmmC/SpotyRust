@@ -1,10 +1,17 @@
 //! Onda: reproductor de música ligero en Rust y Slint.
 
+mod muestra;
+
 slint::include_modules!();
 
-/// Crea la ventana principal y ejecuta el bucle de eventos hasta que se cierra.
+/// Crea la ventana principal con los datos de muestra y ejecuta el bucle de eventos
+/// hasta que se cierra.
 pub fn run() {
     let ventana = VentanaPrincipal::new().expect("no se pudo crear la ventana principal");
+    ventana.set_accesos(muestra::accesos());
+    ventana.set_recientes(muestra::recientes());
+    ventana.set_listas(muestra::listas());
+    ventana.set_actual(muestra::actual());
     ventana
         .run()
         .expect("falló el bucle de eventos de la ventana principal");

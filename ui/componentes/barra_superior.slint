@@ -1,0 +1,110 @@
+import { Tema } from "../tema.slint";
+import { BotonIcono } from "boton_icono.slint";
+
+// Barra superior: menú y navegación, inicio y búsqueda al centro, controles de ventana.
+export component BarraSuperior inherits Rectangle {
+    height: 56px;
+
+    // Izquierda: menú, atrás, adelante.
+    HorizontalLayout {
+        x: 16px;
+        alignment: start;
+        spacing: 4px;
+        BotonIcono {
+            y: (parent.height - self.height) / 2;
+            icono: @image-url("../iconos/ellipsis.svg");
+        }
+        BotonIcono {
+            y: (parent.height - self.height) / 2;
+            icono: @image-url("../iconos/chevron-left.svg");
+            tooltip: "Atrás";
+        }
+        BotonIcono {
+            y: (parent.height - self.height) / 2;
+            icono: @image-url("../iconos/chevron-right.svg");
+            tooltip: "Adelante";
+        }
+    }
+
+    // Centro: inicio y búsqueda.
+    centro := HorizontalLayout {
+        width: min(536px, root.width - 2 * 140px);
+        x: (root.width - self.width) / 2;
+        spacing: 8px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+
+        Rectangle {
+            width: Tema.tamano-miniatura;
+            border-radius: self.width / 2;
+            background: Tema.superficie-elevada;
+            BotonIcono {
+                icono: @image-url("../iconos/house.svg");
+                tooltip: "Inicio";
+                tamano-icono: 24px;
+            }
+        }
+
+        Rectangle {
+            horizontal-stretch: 1;
+            border-radius: Tema.radio-busqueda;
+            background: busqueda-area.has-hover || entrada.has-focus ? Tema.hover : Tema.superficie-elevada;
+            border-width: entrada.has-focus ? 2px : 0px;
+            border-color: Tema.texto;
+
+            busqueda-area := TouchArea {
+                mouse-cursor: text;
+                clicked => {
+                    entrada.focus();
+                }
+            }
+
+            HorizontalLayout {
+                padding-left: 16px;
+                padding-right: 16px;
+                spacing: 12px;
+                Image {
+                    source: @image-url("../iconos/search.svg");
+                    width: 20px;
+                    colorize: Tema.texto-secundario;
+                }
+                Rectangle {
+                    entrada := TextInput {
+                        color: Tema.texto;
+                        font-size: Tema.texto-cuerpo;
+                        vertical-alignment: center;
+                        single-line: true;
+                    }
+                    if entrada.text == "": Text {
+                        x: 0;
+                        text: "Buscar canciones, artistas o álbumes";
+                        color: Tema.texto-secundario;
+                        font-size: Tema.texto-cuerpo;
+                        vertical-alignment: center;
+                        overflow: elide;
+                    }
+                }
+            }
+        }
+    }
+
+    // Derecha: minimizar, maximizar, cerrar (funcionales en la tarea 03).
+    HorizontalLayout {
+        x: root.width - self.width - 8px;
+        alignment: end;
+        spacing: 4px;
+        BotonIcono {
+            y: (parent.height - self.height) / 2;
+            icono: @image-url("../iconos/minus.svg");
+        }
+        BotonIcono {
+            y: (parent.height - self.height) / 2;
+            icono: @image-url("../iconos/square.svg");
+            tamano-icono: 16px;
+        }
+        BotonIcono {
+            y: (parent.height - self.height) / 2;
+            icono: @image-url("../iconos/x.svg");
+        }
+    }
+}

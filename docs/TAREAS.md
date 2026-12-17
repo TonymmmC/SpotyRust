@@ -36,7 +36,7 @@ Diseño en [DISENO.md](DISENO.md).
 
 **Terminado cuando:** CI en verde en los 3 jobs y la ventana abre con las 4 regiones.
 
-### [ ] 02 — Interfaz estática con datos de muestra
+### [x] 02 — Interfaz estática con datos de muestra
 
 - Implementar el layout completo de DISENO.md en Slint, en componentes separados
   (`ui/componentes/`): BarraSuperior, Biblioteca, Inicio, PanelReproduciendo, BarraReproduccion,

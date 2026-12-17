@@ -1,45 +1,45 @@
-// Ventana principal de Onda: layout de DISENO.md con las regiones vacías.
+// Ventana principal de Onda: layout completo de docs/DISENO.md con datos de muestra.
 
-// Tokens de diseño (ver docs/DISENO.md).
-export global Tema {
-    out property <color> fondo: #000000;
-    out property <color> superficie: #121212;
-    out property <color> superficie-elevada: #1F1F1F;
-    out property <color> hover: #2A2A2A;
-    out property <color> hover-blanco: #FFFFFF1A; // blanco al 10 %
-    out property <color> chip: #2A2A2A;
-    out property <color> chip-activo: #FFFFFF;
-    out property <color> chip-activo-texto: #000000;
-    out property <color> texto: #FFFFFF;
-    out property <color> texto-secundario: #B3B3B3;
-    out property <color> acento: #1DB954;
-    out property <length> radio-panel: 10px;
-    out property <length> radio-tarjeta: 8px;
-    out property <length> radio-fila: 6px;
-    out property <length> radio-chip: 999px;
-    out property <length> separacion: 8px;
-}
+import "fuentes/Inter-Regular.ttf";
+import "fuentes/Inter-Bold.ttf";
 
-// Columna redondeada sobre el fondo negro.
-component Panel inherits Rectangle {
-    background: Tema.superficie;
-    border-radius: Tema.radio-panel;
-    clip: true;
-}
+import { Tema, Tooltip, AccesoRapido, Album, Lista, Reproduciendo } from "tema.slint";
+import { BarraSuperior } from "componentes/barra_superior.slint";
+import { Biblioteca } from "componentes/biblioteca.slint";
+import { Inicio } from "componentes/inicio.slint";
+import { PanelReproduciendo } from "componentes/panel_reproduciendo.slint";
+import { BarraReproduccion } from "componentes/barra_reproduccion.slint";
+
+export { Tema, AccesoRapido, Album, Lista, Reproduciendo }
 
 export component VentanaPrincipal inherits Window {
+    in property <[AccesoRapido]> accesos;
+    in property <[Album]> recientes;
+    in property <[Lista]> listas;
+    in property <Reproduciendo> actual;
+
     title: "Onda";
     min-width: 800px;
     min-height: 600px;
     preferred-width: 1280px;
     preferred-height: 720px;
     background: Tema.fondo;
-    default-font-size: 14px;
+    default-font-family: Tema.fuente;
+    default-font-size: Tema.texto-cuerpo;
+    default-font-weight: Tema.peso-normal;
+
+    // El panel derecho ocupa el 25 % del ancho (entre 280 y 420 px) y se oculta por debajo de
+    // 950 px. Se actualiza desde `changed width` y no con un binding, porque el ancho de la
+    // ventana depende del propio layout.
+    property <bool> mostrar-panel: true;
+    property <length> ancho-panel: 320px;
+    changed width => {
+        root.mostrar-panel = root.width >= 950px;
+        root.ancho-panel = clamp(root.width * 0.25, 280px, 420px);
+    }
 
     VerticalLayout {
-        barra-superior := Rectangle {
-            height: 56px;
-        }
+        BarraSuperior { }
 
         HorizontalLayout {
             vertical-stretch: 1;
@@ -47,25 +47,55 @@ export component VentanaPrincipal inherits Window {
             padding-right: Tema.separacion;
             spacing: Tema.separacion;
 
-            biblioteca := Panel {
+            Biblioteca {
                 width: 85px;
+                listas: root.listas;
             }
 
-            centro := Panel {
+            Inicio {
                 horizontal-stretch: 1;
+                accesos: root.accesos;
+                recientes: root.recientes;
+                color-destacado: root.accesos.length > 0 ? root.accesos[0].color-a : Tema.superficie;
             }
 
-            // Crece con la ventana entre 280 y 420 px; el centro se lleva el resto.
-            reproduciendo := Panel {
-                min-width: 280px;
-                preferred-width: 280px;
-                max-width: 420px;
-                horizontal-stretch: 0.5;
+            // Se oculta con ventanas de menos de 950 px de ancho.
+            if root.mostrar-panel: PanelReproduciendo {
+                width: root.ancho-panel;
+                actual: root.actual;
             }
         }
 
-        barra-reproduccion := Rectangle {
-            height: 72px;
+        BarraReproduccion {
+            actual: root.actual;
+        }
+    }
+
+    // Si ningún elemento con el puntero encima sigue latiendo (porque desapareció), se oculta.
+    Timer {
+        interval: 250ms;
+        running: Tooltip.visible;
+        triggered => {
+            if (!Tooltip.vivo) {
+                Tooltip.visible = false;
+            }
+            Tooltip.vivo = false;
+        }
+    }
+
+    // Tooltip encima de todo; debajo del botón, o encima si no cabe.
+    if Tooltip.visible: Rectangle {
+        property <length> y-debajo: Tooltip.y-abajo + 6px;
+        x: clamp(Tooltip.x - self.width / 2, 4px, root.width - self.width - 4px);
+        y: self.y-debajo + self.height > root.height - 4px ? Tooltip.y-arriba - self.height - 6px : self.y-debajo;
+        width: etiqueta.preferred-width + 16px;
+        height: etiqueta.preferred-height + 8px;
+        border-radius: 4px;
+        background: Tema.hover;
+        etiqueta := Text {
+            text: Tooltip.texto;
+            color: Tema.texto;
+            font-size: Tema.texto-secundario-tam;
         }
     }
 }

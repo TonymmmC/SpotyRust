@@ -1,0 +1,29 @@
+import { Tema } from "../tema.slint";
+
+// Filtro redondeado; el activo va en blanco con texto negro.
+export component Chip inherits Rectangle {
+    in property <string> texto;
+    in property <bool> activo;
+    callback pulsado;
+
+    height: 32px;
+    border-radius: self.height / 2;
+    background: root.activo ? Tema.chip-activo : (area.has-hover ? Tema.hover-blanco-fuerte : Tema.chip);
+
+    HorizontalLayout {
+        padding-left: 12px;
+        padding-right: 12px;
+        Text {
+            text: root.texto;
+            color: root.activo ? Tema.chip-activo-texto : Tema.texto;
+            font-size: Tema.texto-cuerpo;
+            vertical-alignment: center;
+        }
+    }
+
+    area := TouchArea {
+        clicked => {
+            root.pulsado();
+        }
+    }
+}

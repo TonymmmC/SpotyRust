@@ -1,0 +1,87 @@
+// Tokens de diseño (ver docs/DISENO.md).
+
+export global Tema {
+    out property <color> fondo: #000000;
+    out property <color> superficie: #121212;
+    out property <color> superficie-elevada: #1F1F1F;
+    out property <color> hover: #2A2A2A;
+    out property <color> hover-blanco: #FFFFFF1A; // blanco al 10 %
+    out property <color> hover-blanco-fuerte: #FFFFFF33; // blanco al 20 %
+    out property <color> chip: #2A2A2A;
+    out property <color> chip-activo: #FFFFFF;
+    out property <color> chip-activo-texto: #000000;
+    out property <color> texto: #FFFFFF;
+    out property <color> texto-secundario: #B3B3B3;
+    out property <color> acento: #1DB954;
+    out property <color> pista: #4D4D4D;
+    out property <color> pista-volumen: #696969;
+    out property <length> radio-panel: 10px;
+    out property <length> radio-tarjeta: 8px;
+    out property <length> radio-fila: 6px;
+    out property <length> radio-chip: 999px;
+    out property <length> radio-busqueda: 30px;
+    out property <length> separacion: 8px;
+    out property <length> tamano-miniatura: 48px; // portadas pequeñas y filas de acceso rápido
+    out property <length> tamano-play: 32px; // botones circulares de reproducir
+    out property <length> alto-textos-tarjeta: 60px; // textos bajo la portada de TarjetaAlbum
+
+    out property <string> fuente: "Inter";
+    out property <length> texto-titulo: 24px;
+    out property <length> texto-cuerpo: 14px;
+    out property <length> texto-secundario-tam: 13px;
+    out property <length> texto-pequeno: 12px;
+    out property <length> texto-subtitulo: 16px;
+    out property <length> texto-letra: 18px;
+    out property <int> peso-normal: 400;
+    out property <int> peso-negrita: 700;
+}
+
+// Datos que llegan desde Rust (src/muestra.rs).
+export struct AccesoRapido {
+    titulo: string,
+    color-a: color,
+    color-b: color,
+}
+
+export struct Album {
+    titulo: string,
+    subtitulo: string,
+    color-a: color,
+    color-b: color,
+}
+
+export struct Lista {
+    titulo: string,
+    color-a: color,
+    color-b: color,
+}
+
+export struct Reproduciendo {
+    lista: string,
+    cancion: string,
+    artista: string,
+    color-a: color,
+    color-b: color,
+    me-gusta: bool,
+    letra: string,
+    posicion: string,
+    restante: string,
+    progreso: float,
+    volumen: float,
+    reproduciendo: bool,
+    aleatorio: bool,
+    repetir: bool,
+}
+
+// Tooltip compartido: lo dibuja la ventana encima de todo para que ningún panel lo recorte.
+export global Tooltip {
+    in-out property <string> texto;
+    in-out property <bool> visible;
+    // Centro horizontal y bordes del elemento que lo muestra, en coordenadas de la ventana.
+    in-out property <length> x;
+    in-out property <length> y-arriba;
+    in-out property <length> y-abajo;
+    // Latido: el elemento con el puntero encima lo pone en true cada 100 ms.
+    // Si deja de latir (el elemento desapareció), la ventana oculta el tooltip.
+    in-out property <bool> vivo;
+}
